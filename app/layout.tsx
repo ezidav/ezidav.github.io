@@ -30,6 +30,8 @@ export const metadata: Metadata = {
     description: site.description,
     images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: `${site.name}, Business Systems Analyst: automation, analytics and AI measurement` }],
   },
+  // Google Search Console ownership check (public by design; it only proves the site is David's).
+  verification: { google: "-dYdOET0l9lU1Bna4_4TXXbibS5bS6jL3IPn5MCCYtU" },
 };
 
 // GitHub Pages cannot send security headers, so the policy ships as a meta tag in the production
