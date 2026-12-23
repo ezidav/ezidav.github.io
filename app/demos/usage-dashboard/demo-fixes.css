@@ -47,6 +47,9 @@
 /* Invisible bridge over the 8px gap between the tooltip and its mark, so the pointer can move
    onto the tooltip without passing over another element and closing it. */
 .dash .tip::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+/* After a touch there is no hover to keep, so taps go through the tooltip to the mark beneath it. */
+.dash[data-input="touch"] .tip,
+.dash[data-input="touch"] .tip::after { pointer-events: none; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 480px) {
@@ -435,12 +438,13 @@
      so hover transforms work afterwards. Elements start at 35% opacity, never hidden. */
   .demo-head > *,
   .dash .scope-line,
+  .dash .fresh-line,
   .dash #summary > .view-head,
   .dash .stats .stat { animation: dash-settle 0.75s var(--ease-out) backwards; }
   .demo-head > :nth-child(2) { animation-delay: 60ms; }
   .demo-head > :nth-child(3) { animation-delay: 120ms; }
   .dash .dash-controls { animation: dash-rise 0.7s var(--ease-out) 180ms backwards; }
-  .dash .scope-line { animation-delay: 240ms; }
+  .dash :is(.scope-line, .fresh-line) { animation-delay: 240ms; }
   .dash #summary > .view-head { animation-delay: 290ms; }
   .dash .stats .stat { animation-delay: 340ms; }
   .dash .stats .stat:nth-child(2) { animation-delay: 410ms; }
@@ -597,4 +601,132 @@
 }
 @media (forced-colors: active) {
   .dash .heat-mode button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* ---------- Analyst pass: freshness, actions, new vs returning, small groups, search before/after ---------- */
+.dash .fresh-line { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.dash .fresh-note { margin: 0 0 4px; }
+.dash .h3-note { font-weight: 400; font-size: 14px; color: var(--muted); }
+
+/* Recommended actions: one card per item; finding, action, then owner and next check. */
+.dash .actions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 900px; counter-reset: act; }
+.dash .actions li {
+  counter-increment: act;
+  position: relative;
+  padding: 12px 16px 12px 46px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.75);
+}
+.dash .actions li::before {
+  content: counter(act);
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+.dash .actions p { margin: 0; }
+.dash .act-finding { font-weight: 600; }
+.dash .act-do { margin-top: 4px !important; }
+.dash .act-meta { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 6px !important; font-size: 14px; color: var(--muted); }
+.dash .act-meta strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 480px) {
+  .dash .actions li { padding: 12px 12px 12px 40px; }
+  .dash .actions li::before { left: 10px; }
+}
+
+/* New and returning: stacked columns (charts.tsx StackedColumns), two steps of the cobalt ramp.
+   Returning #1c2f97 and new #6f84e5 differ by 3.2:1, new is 3.4:1 on white, and a white seam separates them. */
+.dash .stk-plot { height: 180px; }
+.dash .stk-col {
+  position: absolute;
+  bottom: 0;
+  top: 0;
+  width: min(24px, 5.5%);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  pointer-events: none;
+}
+.dash .stk-seg { display: block; flex: none; }
+.dash .stk-bottom { background: #1c2f97; }
+.dash .stk-top { background: #6f84e5; border-radius: 4px 4px 0 0; box-shadow: 0 1.5px 0 #fff; position: relative; z-index: 1; }
+.dash .stk-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: -4px 0 10px; }
+.dash .stk-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dash .stk-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash .stk-plot[data-reveal] .stk-col { transform-origin: 50% 100%; }
+  .dash .stk-plot[data-reveal="pending"] .stk-col { transform: translateX(-50%) scaleY(0); }
+  .dash .stk-plot[data-reveal="in"] .stk-col { transition: transform 0.9s var(--spring-soft) calc(var(--i, 0) * 45ms); }
+}
+@media (forced-colors: active) {
+  .dash .stk-bottom, .dash .stk-legend i.stk-bottom { forced-color-adjust: none; background: CanvasText; }
+  .dash .stk-top, .dash .stk-legend i.stk-top { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 2px CanvasText; }
+}
+
+/* Gaps: n per role, and hatched rows for groups under the small-group line. */
+.dash .heat-n { font-weight: 400; white-space: nowrap; }
+.dash .heat-care { display: block; font-size: 11px; font-weight: 600; color: #6b4a00; }
+.dash .heat tr.low-n td {
+  background: repeating-linear-gradient(135deg, #eef0f3 0 6px, #e1e4e9 6px 12px);
+  color: var(--ink);
+}
+.dash .heat-legend i.hatch { background: repeating-linear-gradient(135deg, #eef0f3 0 3px, #c9ccd3 3px 6px); box-shadow: inset 0 0 0 1px #9aa1ab; }
+.dash .h3d-col.low-n .ft { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.6) 5px 10px); }
+@media (forced-colors: active) {
+  .dash .heat tr.low-n td { forced-color-adjust: auto; background: Canvas; color: CanvasText; border: 1px dashed CanvasText; }
+}
+
+/* No-result rate before and after: everyone vs the same people. */
+.dash .compare-scroll { overflow-x: auto; max-width: 760px; }
+.dash .compare { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
+.dash .compare :is(th, td) { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dash .compare thead th { font-size: 13px; font-weight: 600; color: var(--muted); }
+.dash .compare tbody th { font-weight: 600; }
+.dash .compare td { font-size: 17px; font-weight: 700; }
+.dash .compare td:last-child { font-weight: 600; font-size: 15px; }
+.dash .cmp-n { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+
+/* Top searches with no results: rate per period, with a bar exactly proportional to the rate. */
+.dash .query-scroll { overflow-x: auto; max-width: 760px; }
+.dash :is(.query-scroll, .compare-scroll):focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.dash .queries { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.dash .queries :is(th, td) { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dash .queries thead th { font-size: 13px; font-weight: 600; color: var(--muted); }
+.dash .queries tbody th { font-size: 14.5px; font-weight: 600; }
+.dash .queries td { width: 36%; }
+.dash .queries thead th, .dash .compare thead th, .dash .compare td:last-child { white-space: nowrap; }
+@media (max-width: 480px) {
+  .dash :is(.queries, .compare) :is(th, td) { padding-right: 10px; }
+  .dash :is(.queries, .compare) thead th { white-space: normal; }
+  .dash .compare td { font-size: 15px; }
+  .dash .compare td:last-child { font-size: 13.5px; }
+}
+.dash .q-sub { font-weight: 400; }
+.dash .q-tag { display: block; width: max-content; margin-top: 3px; padding: 0 7px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+.dash .queries tr.fixed .q-tag { background: rgb(47 75 216 / 0.1); color: #1c2f97; }
+.dash .queries tr.failing .q-tag { background: #fbe9e1; color: #8a3410; }
+.dash .q-rate { display: block; font-size: 15px; font-weight: 700; }
+.dash .q-bar { display: block; height: 8px; margin: 4px 0 3px; border-radius: 0 3px 3px 0; background: var(--viz-grid); overflow: hidden; }
+.dash .q-bar i { display: block; height: 100%; background: var(--viz-1); transform-origin: left center; transform: scaleX(var(--v)); border-radius: 0 3px 3px 0; }
+.dash .q-n { display: block; font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .dash .queries[data-reveal="pending"] .q-bar i { transform: scaleX(0); }
+  .dash .queries[data-reveal="in"] .q-bar i { transition: transform 0.97s var(--spring-soft) calc(var(--i, 0) * 65ms); }
+  .dash .queries:is([data-reveal="done"], :not([data-reveal])) .q-bar i { transition: transform 0.6s var(--ease-out); }
+}
+@media (forced-colors: active) {
+  .dash .q-bar { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; }
+  .dash .q-bar i { forced-color-adjust: none; background: CanvasText; }
+}
+@media print {
+  .dash .queries .q-bar i { transform: scaleX(var(--v)) !important; }
 }

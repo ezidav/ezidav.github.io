@@ -61,7 +61,7 @@ export const projects: Project[] = [
   {
     slug: "usage-dashboard",
     question: "Who actually uses the product, and did the search fix work?",
-    result: "Searches with no results averaged 22.9% before the week 9 fix and 7.6% after it (synthetic data).",
+    result: "21.2% of searches returned no results before the week 9 fix and 10.2% after it (synthetic data).",
     // Read from the generated demo data so the card always matches the dashboard.
     chart: {
       label: "Searches with no results, by week (synthetic)",

@@ -123,8 +123,14 @@ export function CountUp({ value }: { value: string }) {
 }
 
 export const fmt = (n: number) => n.toLocaleString("en-US");
-/** Every percentage on the dashboard has one decimal place: 25.0%, 7.6%. */
+/** Percentages have one decimal place: 25.0%, 7.6%. */
 export const pct = (n: number) => `${n.toFixed(1)}%`;
+/**
+ * A percentage whose base (the group it is a share of) is known. Under 100 people or events it is shown as
+ * a whole number (25%), since a decimal would claim precision the group cannot give; otherwise as pct().
+ * scripts/demo-data.mjs writes its text with the same rule.
+ */
+export const pctOf = (n: number, base: number) => (base < 100 ? `${Math.round(n)}%` : pct(n));
 
 export type Tip = { value: string; label: string };
 const tipProps = (t: Tip) => ({ "data-tip-value": t.value, "data-tip-label": t.label });
@@ -329,8 +335,65 @@ export const rampFor = (pct: number) => RAMP[Math.min(RAMP.length - 1, Math.floo
 export const inkFor = (pct: number) => (pct >= STEP * 4 ? "#ffffff" : "#15202b");
 export const RAMP_STEPS = RAMP.map((color, i) => ({ color, from: Math.round(i * STEP), to: Math.round((i + 1) * STEP) }));
 
+/**
+ * Stacked columns, one per week: a bottom series and a top series that add up to the column's total.
+ * Same motion as the other charts: the columns grow in when first scrolled to (useReveal; CSS keys off
+ * data-reveal) and ease to new heights on a region switch (useTweened). Heights are exactly proportional:
+ * each segment's height is its value as a share of yMax.
+ */
+export function StackedColumns({
+  bottom,
+  top,
+  xLabels,
+  yMax,
+  tips,
+  caption,
+}: {
+  bottom: number[];
+  top: number[];
+  xLabels: string[];
+  yMax: number;
+  tips: Tip[];
+  caption: string;
+}) {
+  const n = bottom.length;
+  const ref = useReveal<HTMLDivElement>();
+  const shown = useTweened([...bottom, ...top]);
+  const lo = shown.slice(0, n);
+  const hi = shown.slice(n);
+  const h = (v: number) => `${(Math.max(0, v) / yMax) * 100}%`;
+  const ticks = [0, yMax / 4, yMax / 2, (yMax * 3) / 4, yMax];
+  return (
+    <figure className="line stk" aria-label={caption}>
+      <div className="line-plot stk-plot" ref={ref}>
+        {ticks.map((t) => (
+          <div className="grid" key={t} style={{ top: `${100 - (t / yMax) * 100}%` }} aria-hidden="true">
+            <span>{fmt(Math.round(t))}</span>
+          </div>
+        ))}
+        {lo.map((v, i) => (
+          <div className="stk-col" key={i} style={{ left: `${((i + 0.5) / n) * 100}%`, ...vars({ i }) }} aria-hidden="true">
+            <span className="stk-seg stk-bottom" style={{ height: h(v) }} />
+            <span className="stk-seg stk-top" style={{ height: h(hi[i]) }} />
+          </div>
+        ))}
+        {bottom.map((_, i) => (
+          <span className="col" key={`c${i}`} style={{ left: `${(i / n) * 100}%`, width: `${100 / n}%` }} {...tipProps(tips[i])} />
+        ))}
+      </div>
+      <div className="line-x" aria-hidden="true">
+        {xLabels.map((l, i) => (
+          <span key={l} style={{ left: `${((i + 0.5) / n) * 100}%` }} className={i % 2 ? "odd" : ""}>
+            {l}
+          </span>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 /** True while the element is wider inside than out, so it scrolls sideways. */
-function useOverflows<T extends HTMLElement>() {
+export function useOverflows<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [overflows, setOverflows] = useState(false);
   useEffect(() => {

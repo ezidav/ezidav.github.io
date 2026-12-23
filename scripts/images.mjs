@@ -24,12 +24,18 @@ for (const w of [420, 640, 900]) {
   jobs.push(img.clone().png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(`${OUT}/david-portrait-${w}.png`));
 }
 
-// Open Graph image (1200x630): headshot on the left of a white card.
+// Open Graph image (1200x630): headshot on the left of a white card, with name and role on the
+// right. The text is a pre-rendered transparent layer (og-text.png), so every machine, CI included,
+// produces the same image regardless of installed fonts.
+const ogBase = await sharp(`${SRC}/david-headshot.jpg`)
+  .resize(630, 630)
+  .extend({ left: 0, right: 570, background: "#ffffff" })
+  .png()
+  .toBuffer();
 jobs.push(
-  sharp(`${SRC}/david-headshot.jpg`)
-    .resize(630, 630)
-    .extend({ left: 0, right: 570, background: "#ffffff" })
-    .jpeg({ quality: 82, mozjpeg: true })
+  sharp(ogBase)
+    .composite([{ input: `${SRC}/og-text.png`, top: 0, left: 0 }])
+    .jpeg({ quality: 84, mozjpeg: true })
     .toFile(`${OUT}/og.jpg`),
 );
 

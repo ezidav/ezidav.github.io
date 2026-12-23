@@ -103,6 +103,10 @@
   transform: translate3d(var(--x), var(--y), 0) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translate(-100%, -50%);
 }
 .dash .h3d-label[data-hide] { opacity: 0; }
+/* n next to each role on wide panels only; narrow panels keep it in the tooltip and the table. */
+@container (max-width: 699.98px) {
+  .dash .h3d .h3d-n { display: none; }
+}
 .dash .h3d-page {
   transform: translate3d(var(--x), var(--y), 0) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) rotate(var(--slant, -90deg)) translate(-100%, -50%);
 }

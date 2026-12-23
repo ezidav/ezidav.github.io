@@ -80,6 +80,7 @@ const INTENDED = {
   "Saved lists": ["Support"],
 };
 const QUERIES = ["install guide", "release notes", "compatibility", "pricing", "datasheet", "support policy", "download", "api limits", "migration", "security advisory"];
+// Searches that return nothing before the fix: other words for things people want.
 const MISS_QUERIES = [
   ["EOL dates", 9],
   ["end of life", 7],
@@ -88,6 +89,22 @@ const MISS_QUERIES = [
   ["roadmap", 4],
   ["beta builds", 3],
   ["renewal terms", 2],
+];
+// The week 9 fix added search synonyms for these words only. "price sheet" (Partner pricing) was left out of the
+// list, and "roadmap", "beta builds" and "renewal terms" have no page to point to, so those keep failing.
+const SYNONYMS = { "EOL dates": "Lifecycle dates", "end of life": "Lifecycle dates", "sku lookup": "Product detail" };
+// Week-to-week noise in how often people reach for those words (release notes, a campaign, a quiet week).
+// Drawn from its own seeded stream so the rest of the data does not depend on it.
+let noiseSeed = 123;
+const noiseRand = () => ((noiseSeed = (noiseSeed * 16807) % 2147483647) - 1) / 2147483646;
+const WEEK_NOISE = Array.from({ length: WEEKS }, () => 0.65 + noiseRand() * 0.7);
+// How many searches one visit to Catalog search holds (a visit can hold none: the person only browsed).
+const SEARCHES_PER_VISIT = [
+  [0, 0.16],
+  [1, 0.46],
+  [2, 0.24],
+  [3, 0.1],
+  [4, 0.04],
 ];
 
 // ---------- step 1: generate raw events ----------
@@ -106,6 +123,8 @@ for (const [role, r] of Object.entries(ROLES)) {
       active: rand() < r.adopt * regionFactor,
       firstWeek: Math.floor(Math.pow(rand(), 1.7) * 10),
       intensity: r.intensity * (0.6 + rand() * 0.8),
+      // Some people habitually use other words for things (EOL, price sheet); most use the product's words.
+      vocab: 0.55 + rand() * 0.9,
     });
   }
 }
@@ -132,12 +151,29 @@ for (const u of users) {
         t += (20 + rand() * 200) * 1000;
         const page = weighted(PAGES.map((p, i) => [p, AFFINITY[u.role][i]]));
         if (page === "Catalog search") {
-          const missRate = (w >= FIX_WEEK ? 0.09 : 0.22) + (u.region === "APAC" && w < FIX_WEEK ? 0.08 : 0);
-          if (rand() < missRate) {
-            push(u, t, page, "search", weighted(MISS_QUERIES), 0);
-          } else {
-            push(u, t, page, "search", pick(QUERIES), 1 + Math.floor(rand() * 40));
-            if (rand() < 0.68) push(u, t + 9000, page, "search_result_click");
+          // A visit to Catalog search is one page view holding 0..n searches.
+          push(u, t, page, "page_view");
+          const n = weighted(SEARCHES_PER_VISIT);
+          for (let q = 0; q < n; q++) {
+            t += (15 + rand() * 40) * 1000;
+            // People in their first two weeks reach for their own words more often; so do APAC teams.
+            const novice = w - u.firstWeek < 2 ? 1.7 : 1;
+            const apac = u.region === "APAC" ? 1.35 : 1;
+            const missProne = rand() < Math.min(0.6, 0.15 * u.vocab * novice * apac * WEEK_NOISE[w]);
+            let query, results;
+            if (missProne) {
+              query = weighted(MISS_QUERIES);
+              const covered = w >= FIX_WEEK && SYNONYMS[query];
+              // Covered words now match, apart from odd spellings; the rest still fail, unless combined with a
+              // word that does match.
+              const fails = covered ? rand() < 0.06 : rand() < 0.97;
+              results = fails ? 0 : 1 + Math.floor(rand() * (covered ? 12 : 3));
+            } else {
+              query = pick(QUERIES);
+              results = rand() < 0.025 ? 0 : 1 + Math.floor(rand() * 40);
+            }
+            push(u, t, page, "search", query, results);
+            if (results > 0 && rand() < 0.66) push(u, t + 9000, page, "search_result_click", query);
           }
         } else {
           push(u, t, page, "page_view");
@@ -172,14 +208,14 @@ let rows = raw.filter((e) => !isTest(e.user_id));
 notes.testAccounts = 2;
 notes.testRowsRemoved = raw.length - rows.length;
 const seen = new Set();
-const before = rows.length;
+const beforeDedup = rows.length;
 rows = rows.filter((e) => {
   const key = `${e.user_id}|${e.ts}|${e.page}|${e.event}`;
   if (seen.has(key)) return false;
   seen.add(key);
   return true;
 });
-notes.duplicatesRemoved = before - rows.length;
+notes.duplicatesRemoved = beforeDedup - rows.length;
 const userById = new Map(users.map((u) => [u.id, u]));
 notes.unmappedUsers = new Set(rows.filter((e) => !e.role).map((e) => e.user_id)).size;
 rows = rows.map((e) => ({ ...e, role: e.role || "Unmapped", week: Math.floor((Date.parse(e.ts) - START) / (7 * DAY)) }));
@@ -188,11 +224,21 @@ if (notes.rawRows - notes.testRowsRemoved - notes.duplicatesRemoved !== notes.cl
 
 // ---------- step 3: model ----------
 const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
-// Text always shows one decimal place, so 25 reads "25.0%" next to "74.3%".
-const p1 = (n) => `${n.toFixed(1)}%`;
+// Text shows one decimal place (25.0%, 74.3%), except when the group behind the share is under 100
+// people or events: then a whole number (25%), since a decimal would claim precision the group cannot give.
+const pctText = (v, base) => (base < 100 ? `${Math.round(v)}%` : `${v.toFixed(1)}%`);
+const LOW_N = 30; // role-region slices with fewer eligible people are shaded and never flagged as gaps
+const GAP_AT = 30; // a page built for a role is a gap below this share of the role's eligible people
 const median = (a) => {
   const s = [...a].sort((x, y) => x - y);
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
+};
+const before = (w) => w < FIX_WEEK;
+// No-result rate for a set of searches: searches with zero results / searches (pooled, never an average of
+// weekly rates).
+const rateOf = (list) => {
+  const noResult = list.filter((e) => Number(e.results) === 0).length;
+  return { searches: list.length, noResult, rate: pct(noResult, list.length) };
 };
 
 function model(scope) {
@@ -200,9 +246,18 @@ function model(scope) {
   const ev = rows.filter((e) => inScope(e.region));
   const eligibleUsers = users.filter((u) => inScope(u.region));
   const activeIds = new Set(ev.map((e) => e.user_id));
-  const views = ev.filter((e) => e.event === "page_view" || e.event === "search");
+  const views = ev.filter((e) => e.event === "page_view");
 
-  const weeklyActive = Array.from({ length: WEEKS }, (_, w) => new Set(ev.filter((e) => e.week === w).map((e) => e.user_id)).size);
+  const weekUsers = Array.from({ length: WEEKS }, (_, w) => new Set(ev.filter((e) => e.week === w).map((e) => e.user_id)));
+  const weeklyActive = weekUsers.map((s) => s.size);
+  // New: first active week. Returning: also active in an earlier week.
+  const seenBefore = new Set();
+  const newReturning = weekUsers.map((s) => {
+    let fresh = 0;
+    for (const id of s) if (!seenBefore.has(id)) fresh++;
+    for (const id of s) seenBefore.add(id);
+    return { new: fresh, returning: s.size - fresh };
+  });
   const sessionsPerUser = new Map();
   for (const e of ev) {
     if (!sessionsPerUser.has(e.user_id)) sessionsPerUser.set(e.user_id, new Set());
@@ -211,14 +266,16 @@ function model(scope) {
 
   // Who: adoption by role (true role for the denominator; unmapped users reported separately)
   const roleNames = Object.keys(ROLES);
+  const eligibleOf = (role) => eligibleUsers.filter((u) => u.role === role).length;
   const who = roleNames.map((role) => {
-    const eligible = eligibleUsers.filter((u) => u.role === role).length;
+    const eligible = eligibleOf(role);
     const active = [...activeIds].filter((id) => userById.get(id).rawRole === role).length;
-    return { role, eligible, active, rate: pct(active, eligible) };
+    return { role, eligible, active, rate: pct(active, eligible), lowN: eligible < LOW_N };
   });
   const unmappedActive = [...activeIds].filter((id) => !userById.get(id).rawRole).length;
 
-  // What: page use
+  // What: page views (a search is not a page view; a visit to Catalog search is one view however many
+  // searches it holds)
   const what = PAGES.map((page) => {
     const pv = views.filter((e) => e.page === page);
     return { page, views: pv.length, users: new Set(pv.map((e) => e.user_id)).size };
@@ -229,62 +286,90 @@ function model(scope) {
   const totalViews = what.reduce((s, p) => s + p.views, 0);
   const concentration = what.map((p) => ({ page: p.page, share: pct(p.views, totalViews), cumulative: pct((run += p.views), totalViews) }));
 
-  // Gaps: share of each role's active users who used each page at least once
+  // Gaps: share of each role's ELIGIBLE people who opened each page at least once (the adoption base).
   const gaps = roleNames.map((role) => {
-    const roleActive = [...activeIds].filter((id) => userById.get(id).rawRole === role);
+    const eligible = eligibleOf(role);
+    const lowN = eligible < LOW_N;
     const cells = PAGES.map((page) => {
-      const usedBy = new Set(ev.filter((e) => e.page === page && userById.get(e.user_id)?.rawRole === role).map((e) => e.user_id)).size;
-      const reach = pct(usedBy, roleActive.length);
+      const users = new Set(views.filter((e) => e.page === page && userById.get(e.user_id)?.rawRole === role).map((e) => e.user_id)).size;
+      const reach = pct(users, eligible);
       const intended = (INTENDED[page] || []).includes(role);
-      return { page, reach, intended, gap: intended && reach < 30 };
+      return { page, users, reach, intended, gap: intended && !lowN && reach < GAP_AT };
     });
-    return { role, cells };
+    return { role, eligible, lowN, cells };
   });
 
   // Friction
   const searches = ev.filter((e) => e.event === "search");
   const withResults = searches.filter((e) => Number(e.results) > 0);
   const resultClicks = ev.filter((e) => e.event === "search_result_click");
-  const noResultByWeek = Array.from({ length: WEEKS }, (_, w) => {
-    const s = searches.filter((e) => e.week === w);
-    return pct(s.filter((e) => Number(e.results) === 0).length, s.length);
+  const searchByWeek = Array.from({ length: WEEKS }, (_, w) => {
+    const r = rateOf(searches.filter((e) => e.week === w));
+    return { searches: r.searches, noResult: r.noResult };
   });
+  const noResultByWeek = searchByWeek.map((w) => pct(w.noResult, w.searches));
+  const all = { before: rateOf(searches.filter((e) => before(e.week))), after: rateOf(searches.filter((e) => !before(e.week))) };
+  all.before.people = new Set(searches.filter((e) => before(e.week)).map((e) => e.user_id)).size;
+  all.after.people = new Set(searches.filter((e) => !before(e.week)).map((e) => e.user_id)).size;
+  // Same people: searched at least once in weeks 1-8 and at least once in weeks 9-12. Weeks 1-8 were also
+  // rapid onboarding (new people use their own words), so this strips out the change in who is searching.
+  const bothIds = new Set(searches.filter((e) => before(e.week)).map((e) => e.user_id));
+  const afterIds = new Set(searches.filter((e) => !before(e.week)).map((e) => e.user_id));
+  for (const id of [...bothIds]) if (!afterIds.has(id)) bothIds.delete(id);
+  const mine = searches.filter((e) => bothIds.has(e.user_id));
+  const same = { people: bothIds.size, before: rateOf(mine.filter((e) => before(e.week))), after: rateOf(mine.filter((e) => !before(e.week))) };
+
+  // Top failing queries over the 12 weeks, each with its own no-result rate before and after the fix.
   const missCounts = {};
   for (const e of searches) if (Number(e.results) === 0) missCounts[e.query] = (missCounts[e.query] || 0) + 1;
-  const topMisses = Object.entries(missCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([query, count]) => ({ query, count }));
+  const queries = Object.entries(missCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([query]) => {
+      const qs = searches.filter((e) => e.query === query);
+      return { query, inFix: Boolean(SYNONYMS[query]), before: rateOf(qs.filter((e) => before(e.week))), after: rateOf(qs.filter((e) => !before(e.week))) };
+    });
   const struggle = PAGES.filter((p) => p !== "Catalog search").map((page) => {
     const pv = ev.filter((e) => e.page === page && e.event === "page_view").length;
     const bad = ev.filter((e) => e.page === page && (e.event === "rage_click" || e.event === "dead_click")).length;
     return { page, perHundred: pv ? Math.round((bad / pv) * 1000) / 10 : 0, views: pv };
   }).sort((a, b) => b.perHundred - a.perHundred).slice(0, 5);
 
-  const beforeFix = noResultByWeek.slice(0, FIX_WEEK);
-  const afterFix = noResultByWeek.slice(FIX_WEEK);
-  const avg = (a) => Math.round((a.reduce((s, x) => s + x, 0) / a.length) * 10) / 10;
-
+  const latest = weeklyActive[WEEKS - 1];
   const summary = {
     eligible: eligibleUsers.length,
     active: activeIds.size,
     adoption: pct(activeIds.size, eligibleUsers.length),
     weeklyActive,
+    newReturning,
+    // Stickiness: people active in the latest week / eligible people.
+    latestActiveShare: pct(latest, eligibleUsers.length),
     medianSessions: median([...sessionsPerUser.values()].map((s) => s.size)),
     searches: searches.length,
-    noResultBefore: avg(beforeFix),
-    noResultAfter: avg(afterFix),
+    noResultBefore: all.before.rate,
+    noResultAfter: all.after.rate,
   };
 
-  const lowRole = [...who].sort((a, b) => a.rate - b.rate)[0];
-  const highRole = [...who].sort((a, b) => b.rate - a.rate)[0];
+  // Rank roles only where the group is big enough to read.
+  const ranked = who.filter((r) => !r.lowN);
+  const lowRole = [...ranked].sort((a, b) => a.rate - b.rate)[0];
+  const highRole = [...ranked].sort((a, b) => b.rate - a.rate)[0];
+  const skipped = who.filter((r) => r.lowN).map((r) => r.role);
   const top3 = concentration[2].cumulative;
-  const gapList = gaps.flatMap((g) => g.cells.filter((c) => c.gap).map((c) => `${c.page} (${g.role}, ${p1(c.reach)})`));
+  const gapList = gaps.flatMap((g) => g.cells.filter((c) => c.gap).map((c) => `${c.page} (${pctText(c.reach, g.eligible)} of eligible ${g.role} people)`));
+  const stillFailing = queries.filter((q) => !q.inFix && q.after.searches > 0);
   const worst = struggle[0];
+  const p1 = (v) => `${v.toFixed(1)}%`;
   const takeaways = [
-    `${p1(summary.adoption)} of eligible people used the product at least once in the ${WEEKS} weeks; ${highRole.role} leads at ${p1(highRole.rate)} and ${lowRole.role} trails at ${p1(lowRole.rate)}.`,
-    `Three pages carry ${p1(top3)} of all views: ${concentration.slice(0, 3).map((c) => c.page).join(", ")}.`,
+    `${p1(summary.adoption)} of eligible people used the product at least once in the ${WEEKS} weeks; ${highRole.role} leads at ${pctText(highRole.rate, highRole.eligible)} and ${lowRole.role} trails at ${pctText(lowRole.rate, lowRole.eligible)}${skipped.length ? ` (${skipped.join(", ")} not ranked: under ${LOW_N} people here)` : ""}.`,
+    `Three pages carry ${p1(top3)} of all page views: ${concentration.slice(0, 3).map((c) => c.page).join(", ")}.`,
     gapList.length
-      ? `Pages built for a specific group are not reaching it: ${gapList.slice(0, 3).join("; ")}.`
-      : "Every page reaches at least 30% of the group it was built for.",
-    `Searches with no results averaged ${p1(summary.noResultBefore)} in weeks 1 to ${FIX_WEEK} and ${p1(summary.noResultAfter)} in weeks ${FIX_WEEK + 1} to ${WEEKS}, after search synonyms shipped in week ${FIX_WEEK + 1}.`,
+      ? `Pages built for a specific group are not reaching it: ${gapList.join("; ")}.`
+      : `Every page reaches at least ${GAP_AT}% of the eligible people in the group it was built for${skipped.length ? `, where the group has ${LOW_N} or more people` : ""}.`,
+    `${pctText(all.before.rate, all.before.searches)} of searches returned nothing in weeks 1 to ${FIX_WEEK} and ${pctText(all.after.rate, all.after.searches)} in weeks ${FIX_WEEK + 1} to ${WEEKS}, after search synonyms shipped in week ${FIX_WEEK + 1}. For the same ${same.people.toLocaleString("en-US")} people searching in both periods it fell from ${pctText(same.before.rate, same.before.searches)} to ${pctText(same.after.rate, same.after.searches)}, so the drop is not just new people arriving.`,
+    stillFailing.length
+      ? `The fix did not cover ${stillFailing.slice(0, 2).map((q) => `“${q.query}”`).join(" or ")}: ${stillFailing.slice(0, 2).map((q) => `${pctText(q.after.rate, q.after.searches)} of “${q.query}” searches`).join(" and ")} still return nothing.`
+      : "Every top failing search was covered by the fix.",
     `${worst.page} has the most frustrated clicks: ${worst.perHundred.toFixed(1)} per 100 views.`,
   ];
 
@@ -302,8 +387,10 @@ function model(scope) {
         { stage: "Returned results", value: withResults.length },
         { stage: "Result clicked", value: resultClicks.length },
       ],
+      searchByWeek,
       noResultByWeek,
-      topMisses,
+      periods: { all, same },
+      queries,
       struggle,
     },
   };
@@ -315,16 +402,66 @@ const regionAdoption = REGIONS.map(([region]) => {
   const active = new Set(rows.filter((e) => e.region === region).map((e) => e.user_id)).size;
   return { region, eligible, active, rate: pct(active, eligible) };
 });
+const modelled = Object.fromEntries(scopes.map((s) => [s, model(s)]));
+
+// Recommended actions: written from the all-regions numbers, one owner and one next check each.
+const CHECK_WEEK = 16;
+const checkDate = new Date(START + (CHECK_WEEK - 1) * 7 * DAY).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const A = modelled["All regions"];
+const cell = (role, page) => {
+  const g = A.gaps.find((x) => x.role === role);
+  return { ...g.cells.find((c) => c.page === page), eligible: g.eligible };
+};
+const lifeSupport = cell("Support", "Lifecycle dates");
+const failing = A.friction.queries.filter((q) => !q.inFix).slice(0, 2);
+const failingAfter = failing.reduce((n, q) => n + q.after.noResult, 0);
+const vc = A.friction.struggle.find((p) => p.page === "Version compare");
+const fin = A.who.rows.find((r) => r.role === "Finance");
+const apac = regionAdoption.find((r) => r.region === "APAC");
+const actions = [
+  {
+    finding: `Lifecycle dates was built for Support, but only ${pctText(lifeSupport.reach, lifeSupport.eligible)} of eligible Support people (${lifeSupport.users} of ${lifeSupport.eligible}) opened it.`,
+    action: "Link Lifecycle dates from the Support ticket templates and cover it in Support onboarding.",
+    owner: "Support enablement lead",
+    check: `Re-measure in week ${CHECK_WEEK} (from ${checkDate}): at least ${GAP_AT}% of eligible Support people.`,
+  },
+  {
+    finding: `${failing.map((q) => `“${q.query}”`).join(" and ")} were not in the week ${FIX_WEEK + 1} synonyms and still fail: ${failingAfter} searches with no results in weeks ${FIX_WEEK + 1} to ${WEEKS}.`,
+    action: `Add “${failing[0].query}” as a synonym for ${failing[0].query === "price sheet" ? "Partner pricing" : "the page it means"}, and decide whether “${failing[1].query}” needs a page or a pointer.`,
+    owner: "Search product owner",
+    check: `Re-measure in week ${CHECK_WEEK}: no-result rate for these searches, same-people view alongside.`,
+  },
+  {
+    finding: `Version compare has ${vc.perHundred.toFixed(1)} frustrated clicks per 100 views, the most of any page.`,
+    action: "Test Version compare with five regular users and fix the control they keep clicking.",
+    owner: "Product designer for Version compare",
+    check: `Re-measure in week ${CHECK_WEEK}: frustrated clicks per 100 views.`,
+  },
+  {
+    finding: `Finance adoption is ${pctText(fin.rate, fin.eligible)} (${fin.active} of ${fin.eligible}) and APAC is ${pctText(apac.rate, apac.eligible)} (${apac.active} of ${apac.eligible}), the lowest role and region.`,
+    action: "Run a short onboarding session for Finance and for APAC teams, starting from the pages built for them.",
+    owner: "Customer enablement manager",
+    check: `Re-measure in week ${CHECK_WEEK}: adoption for Finance and APAC.`,
+  },
+];
 
 const out = {
   product: "DataVerge product",
   synthetic: true,
+  asOf: new Date(START + WEEKS * 7 * DAY - DAY).toISOString().slice(0, 10),
+  source: "product event log export",
+  refresh: "refreshed manually",
   weeks: Array.from({ length: WEEKS }, (_, w) => weekStart(w)),
   fixWeek: FIX_WEEK,
+  lowN: LOW_N,
+  gapAt: GAP_AT,
+  checkWeek: CHECK_WEEK,
+  synonyms: Object.keys(SYNONYMS),
   pages: PAGES,
   notes,
   regionAdoption,
-  scopes: Object.fromEntries(scopes.map((s) => [s, model(s)])),
+  actions,
+  scopes: modelled,
 };
 mkdirSync("content/demo", { recursive: true });
 writeFileSync("content/demo/northwind.json", JSON.stringify(out, null, 1) + "\n");

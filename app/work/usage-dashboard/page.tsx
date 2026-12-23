@@ -11,9 +11,18 @@ export const metadata: Metadata = pageMeta(
 );
 
 const fmt = (n: number) => n.toLocaleString("en-US");
+// Same rule as the dashboard: one decimal, or a whole number when the base is under 100.
+const pctOf = (v: number, base: number) => (base < 100 ? `${Math.round(v)}%` : `${v.toFixed(1)}%`);
 
 export default function UsageDashboardCase() {
   const n = data.notes;
+  const all = data.scopes["All regions"];
+  const { all: everyone, same } = all.friction.periods;
+  const fixFrom = data.fixWeek + 1;
+  const weeks = data.weeks.length;
+  const drop = (a: number, b: number) => (a - b).toFixed(1);
+  const failing = all.friction.queries.filter((q) => !q.inFix).slice(0, 2);
+  const gapCount = all.gaps.reduce((k, g) => k + g.cells.filter((c) => c.gap).length, 0);
   return (
     <CaseStudy
       slug="usage-dashboard"
@@ -58,7 +67,8 @@ export default function UsageDashboardCase() {
         <ol>
           <li>
             <strong>Generate.</strong> A seeded script invents {fmt(1200)} people across six roles and three regions,
-            then writes a raw log of their clicks, page views and searches over 12 weeks.
+            then writes a raw log of their page views, searches and clicks over 12 weeks. A visit to the search page
+            can hold several searches or none, so searches are counted as their own events.
           </li>
           <li>
             <strong>Plant real problems.</strong> The raw log includes what real logs include: events recorded twice, two
@@ -96,15 +106,33 @@ export default function UsageDashboardCase() {
                 in no role bar, and the chart says each role rate is slightly understated.
               </li>
               <li>
-                <strong>A &ldquo;gap&rdquo; has a stated threshold.</strong> A page built for a role is flagged when it reaches
-                under 30% of that role. The line is a judgment call, so the dashboard states it next to the heatmap and in its
-                definitions.
+                <strong>One base for percentages.</strong> Adoption and the Gaps heatmap are both shares of a role&apos;s
+                eligible people, so the numbers can be read side by side. A page built for a role is flagged as a gap when
+                it reaches under {data.gapAt}% of that role&apos;s eligible people ({gapCount} gaps across all regions). The
+                line is a judgment call, so the dashboard states it next to the heatmap and in its definitions.
+              </li>
+              <li>
+                <strong>Small groups are marked, not hidden.</strong> Filtering to one region leaves some roles with fewer
+                than {data.lowN} eligible people. Those rows are hatched, marked &ldquo;read with care&rdquo;, and never
+                flagged or ranked. Shares of groups under 100 are shown without decimals.
+              </li>
+              <li>
+                <strong>Checking the search fix against onboarding.</strong> The share of searches with no results went from{" "}
+                {pctOf(everyone.before.rate, everyone.before.searches)} in weeks 1 to {data.fixWeek} to{" "}
+                {pctOf(everyone.after.rate, everyone.after.searches)} in weeks {fixFrom} to {weeks}, a drop of{" "}
+                {drop(everyone.before.rate, everyone.after.rate)} points. But weeks 1 to {data.fixWeek} were also rapid
+                onboarding (weekly active people went from {fmt(all.summary.weeklyActive[0])} to{" "}
+                {fmt(all.summary.weeklyActive[data.fixWeek - 1])}), and new people search in their own words. So the
+                dashboard also compares the same {fmt(same.people)} people who searched in both periods: their rate fell
+                from {pctOf(same.before.rate, same.before.searches)} to {pctOf(same.after.rate, same.after.searches)}, a drop
+                of {drop(same.before.rate, same.after.rate)} points. Per search term, the fix worked only for the words it
+                covered: {failing.map((q) => `“${q.query}”`).join(" and ")} still returned nothing{" "}
+                {failing.map((q) => pctOf(q.after.rate, q.after.searches)).join(" and ")} of the time after it.
               </li>
               <li>
                 <strong>What the data cannot show.</strong> The log has no time on page or task success, so the dashboard
-                makes no claims about either. The search fix is a before-and-after comparison without a control group. The
-                no-result rate averaged 22.9% in weeks 1 to 8 and 7.6% in weeks 9 to 12, a drop of 15.3 points. The drop
-                starts the week the fix shipped, but the data can&apos;t rule out other changes that week.
+                makes no claims about either. The search fix is a before-and-after comparison without a control group: the
+                drop starts the week the fix shipped, but the data can&apos;t rule out other changes that week.
               </li>
             </ul>
           ),
@@ -116,11 +144,18 @@ export default function UsageDashboardCase() {
               <li>
                 Each view starts with the question it answers, and the summary leads with takeaways written from the data.
               </li>
+              <li>
+                The summary ends with {data.actions.length} recommended actions. Each names the finding, the action, an owner
+                role and when to re-measure (week {data.checkWeek}), for example: {data.actions[0].owner.toLowerCase()} to link
+                Lifecycle dates from Support&apos;s ticket templates.
+              </li>
+              <li>The data carries its date and source: as of 29 Mar 2026, from a product event log export, refreshed by hand.</li>
               <li>One color for data, so color never has to be decoded. Bars show their value at the tip.</li>
               <li>Every chart has a table view, so every number can be reached with a keyboard or a screen reader.</li>
               <li>
                 The friction view shows a change being measured: searches with no results, before and after a fix, with
-                the fix marked on the chart.
+                the fix marked on the chart, the same-people comparison next to it, and each failing search term before and
+                after.
               </li>
             </ul>
           ),

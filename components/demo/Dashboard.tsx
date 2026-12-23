@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import dynamic from "next/dynamic";
 import { MotionConfig, animate, motion, stagger } from "motion/react";
 import type data from "@/content/demo/northwind.json";
-import { BarList, LineChart, RAMP_STEPS, Sparkline, StatTile, TableView, fmt, inkFor, pct, rampFor, useReveal } from "./charts";
+import { BarList, LineChart, RAMP_STEPS, Sparkline, StackedColumns, StatTile, TableView, fmt, inkFor, pct, pctOf, rampFor, useOverflows, useReveal } from "./charts";
 
 const PILL = { type: "spring", bounce: 0.24, visualDuration: 0.38 } as const;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -54,10 +54,14 @@ export default function Dashboard({ data }: { data: Data }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const d = data.scopes[scope];
   const weekLabels = data.weeks.map((_, i) => `W${i + 1}`);
+  const day = (iso: string, year = false) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: year ? "numeric" : undefined, timeZone: "UTC" });
   const weekName = (i: number) => `Week ${i + 1} (from ${new Date(data.weeks[i] + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })})`;
 
   const tipRef = useRef<HTMLDivElement>(null);
   const heatTableRef = useReveal<HTMLTableElement>();
+  const queryTableRef = useReveal<HTMLTableElement>();
+  const [queryScrollRef, queryOverflows] = useOverflows<HTMLDivElement>();
+  const [compareScrollRef, compareOverflows] = useOverflows<HTMLDivElement>();
 
   // Region switch: the numbers change in place (bars and lines ease to their new values), and each
   // view dips and returns so the swap of text reads as one crossfade. Skipped on first render and
@@ -297,16 +301,39 @@ export default function Dashboard({ data }: { data: Data }) {
   }, [tip]);
 
   const s = d.summary;
-  const latest = s.weeklyActive[s.weeklyActive.length - 1];
+  const weeks = s.weeklyActive.length;
+  const latest = s.weeklyActive[weeks - 1];
+  const previous = s.weeklyActive[weeks - 2];
+  const change = latest - previous;
+  // Neutral wording for the week-on-week change: a single week moves for many reasons.
+  const changeText = change === 0 ? `Same as last week (${fmt(previous)})` : `${change > 0 ? "Up" : "Down"} ${fmt(Math.abs(change))} from last week (${fmt(previous)})`;
   const regionRows = data.regionAdoption;
   const gapCount = d.gaps.reduce((n, g) => n + g.cells.filter((c) => c.gap).length, 0);
+  const lowNRows = d.gaps.filter((g) => g.lowN);
+  const roleN = (role: string, eligible: number) => `${role} (n=${fmt(eligible)})`;
+  const f = d.friction;
+  const { all, same } = f.periods;
+  const fixFrom = data.fixWeek + 1;
+  const lastWeek = data.weeks.length;
+  const change1 = (a: number, b: number) => `${b - a > 0 ? "+" : "−"}${Math.abs(b - a).toFixed(1)} pts`;
+  const before = `Weeks 1–${data.fixWeek}`;
+  const after = `Weeks ${fixFrom}–${lastWeek}`;
+  const catalogViews = d.what.find((p) => p.page === "Catalog search")?.views ?? 0;
+  const covered = f.queries.filter((q) => q.inFix).map((q) => `“${q.query}”`);
+  const notCovered = f.queries.filter((q) => !q.inFix).map((q) => `“${q.query}”`);
+  const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a.join(""));
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className="dash"
         ref={rootRef}
-        onPointerOver={(e) => show(e.target as Element)}
+        onPointerOver={(e) => {
+          // Remember the input type: after a touch, taps pass through the tooltip (demo-fixes.css), so a long
+          // tooltip never blocks the next mark; a mouse can still move onto it (WCAG 1.4.13).
+          if (rootRef.current) rootRef.current.dataset.input = e.pointerType;
+          show(e.target as Element);
+        }}
         onPointerLeave={(e) => {
           // A tap fires pointerleave right after pointerup; keep the tapped tooltip until the next tap.
           if (e.pointerType !== "touch") setTip(null);
@@ -348,27 +375,51 @@ export default function Dashboard({ data }: { data: Data }) {
           </div>
         </div>
         <p className="scope-line" aria-live="polite">
-          Showing <strong>{scope}</strong> · 12 weeks from 5 Jan 2026 · {fmt(s.eligible)} eligible people
+          Showing <strong>{scope}</strong> · 12 weeks, {day(data.weeks[0])} to {day(data.asOf, true)} · {fmt(s.eligible)} eligible people
+        </p>
+        <p className="fresh-line">
+          Data as of {day(data.asOf, true)} · source: {data.source} · {data.refresh} · weeks start Monday, UTC
         </p>
 
         <section id="summary" className="view" aria-labelledby="summary-title">
           <ViewHead id="summary" title="Summary" question="Is the product being used, and what should we do next?" />
           <div className="stats" onPointerMove={onTileMove} onPointerOut={onTileOut}>
             <StatTile label="Active people" value={pct(s.adoption)} note={`${fmt(s.active)} of ${fmt(s.eligible)} eligible used it at least once`} />
-            <StatTile label="Weekly active, latest week" value={fmt(latest)} note={`Up from ${fmt(s.weeklyActive[0])} in week 1`}>
+            <StatTile label="Weekly active, latest week" value={fmt(latest)} note={`${changeText}. Week 1: ${fmt(s.weeklyActive[0])}.`}>
               <Sparkline values={s.weeklyActive} label={`Weekly active people, week 1 to 12: ${s.weeklyActive.join(", ")}`} />
             </StatTile>
             <StatTile label="Median sessions per active person" value={fmt(s.medianSessions)} note="Over the 12 weeks" />
             <StatTile
               label="Searches with no results"
-              value={pct(s.noResultAfter)}
-              note={`Average for weeks 9 to 12, after the week 9 fix. Weeks 1 to 8 averaged ${pct(s.noResultBefore)}.`}
+              value={pctOf(s.noResultAfter, all.after.searches)}
+              note={`Weeks ${fixFrom} to ${lastWeek}, after the week ${fixFrom} fix; weeks 1 to ${data.fixWeek}: ${pctOf(s.noResultBefore, all.before.searches)}. Same people: ${pctOf(same.before.rate, same.before.searches)} to ${pctOf(same.after.rate, same.after.searches)}.`}
             />
           </div>
           <h3>Takeaways</h3>
           <ol className="takeaways">
             {d.takeaways.map((t) => (
               <li key={t}>{t}</li>
+            ))}
+          </ol>
+          <h3>
+            Recommended actions <span className="h3-note">(all regions)</span>
+          </h3>
+          <ol className="actions">
+            {data.actions.map((a) => (
+              <li key={a.owner}>
+                <p className="act-finding">{a.finding}</p>
+                <p className="act-do">
+                  <strong>Action:</strong> {a.action}
+                </p>
+                <p className="act-meta">
+                  <span>
+                    <strong>Owner:</strong> {a.owner}
+                  </span>
+                  <span>
+                    <strong>Next check:</strong> {a.check}
+                  </span>
+                </p>
+              </li>
             ))}
           </ol>
           <h3>Weekly active people</h3>
@@ -385,19 +436,57 @@ export default function Dashboard({ data }: { data: Data }) {
 
         <section id="who" className="view" aria-labelledby="who-title">
           <ViewHead id="who" title="Who" question="Which groups have adopted the product, and which have not?" />
-          <h3>Share of each role that used the product</h3>
+          <h3>Share of each role&apos;s eligible people who used the product</h3>
           <BarList
             caption="Adoption by role"
             max={100}
             rows={[...d.who.rows]
               .sort((a, b) => b.rate - a.rate)
-              .map((r) => ({ label: r.role, value: r.rate, display: pct(r.rate), tip: { value: pct(r.rate), label: `${r.role}: ${fmt(r.active)} of ${fmt(r.eligible)} eligible` } }))}
+              .map((r) => ({
+                label: roleN(r.role, r.eligible),
+                value: r.rate,
+                display: pctOf(r.rate, r.eligible),
+                mark: r.lowN ? "read with care" : undefined,
+                tip: { value: pctOf(r.rate, r.eligible), label: `${r.role}: ${fmt(r.active)} of ${fmt(r.eligible)} eligible${r.lowN ? ` · fewer than ${data.lowN} people: read with care` : ""}` },
+              }))}
           />
           <p className="chart-note">
             {fmt(d.who.unmappedActive)} active people could not be matched to a role in the directory. They count in the
             total above but in no role bar, so each role rate is slightly understated.
+            {d.who.rows.some((r) => r.lowN) && ` Roles with fewer than ${data.lowN} eligible people here are marked: read with care.`}
           </p>
-          <TableView title="Share of each role that used the product" head={["Role", "Eligible", "Active", "Adoption %"]} rows={d.who.rows.map((r) => [r.role, r.eligible, r.active, r.rate.toFixed(1)])} />
+          <TableView
+            title="Share of each role's eligible people who used the product"
+            head={["Role", "Eligible", "Active", "Adoption"]}
+            rows={d.who.rows.map((r) => [r.role, r.eligible, r.active, pctOf(r.rate, r.eligible)])}
+          />
+          <h3>New and returning people each week</h3>
+          <div className="stk-legend" aria-hidden="true">
+            <span>
+              <i className="stk-bottom" /> Returning: active in an earlier week too
+            </span>
+            <span>
+              <i className="stk-top" /> New: first active week
+            </span>
+          </div>
+          <StackedColumns
+            caption="Weekly active people, split into returning and new"
+            bottom={s.newReturning.map((w) => w.returning)}
+            top={s.newReturning.map((w) => w.new)}
+            xLabels={weekLabels}
+            yMax={Math.ceil(Math.max(...s.weeklyActive) / 100) * 100}
+            tips={s.newReturning.map((w, i) => ({ value: `${fmt(w.returning)} returning · ${fmt(w.new)} new`, label: `${weekName(i)} · ${fmt(w.returning + w.new)} active` }))}
+          />
+          <p className="chart-note">
+            <strong>Stickiness:</strong> {pctOf(s.latestActiveShare, s.eligible)} of eligible people were active in the latest
+            week ({fmt(latest)} of {fmt(s.eligible)}). In week {weeks}, {fmt(s.newReturning[weeks - 1].returning)} of the{" "}
+            {fmt(latest)} active people had been active before.
+          </p>
+          <TableView
+            title="New and returning people each week"
+            head={["Week starting", "Returning", "New", "Weekly active"]}
+            rows={s.newReturning.map((w, i) => [data.weeks[i], w.returning, w.new, w.returning + w.new])}
+          />
         </section>
 
         <section id="what" className="view" aria-labelledby="what-title">
@@ -407,6 +496,7 @@ export default function Dashboard({ data }: { data: Data }) {
             caption="Views by page"
             rows={d.what.map((p) => ({ label: p.page, value: p.views, display: fmt(p.views), tip: { value: `${fmt(p.views)} views`, label: `${p.page}: ${fmt(p.users)} people` } }))}
           />
+          <p className="chart-note">A view is one page opened. Searches are counted separately (Friction), so a visit to Catalog search is one view however many searches it holds.</p>
           <TableView title="Views by page" head={["Page", "Views", "People"]} rows={d.what.map((p) => [p.page, p.views, p.users])} />
         </section>
 
@@ -449,8 +539,16 @@ export default function Dashboard({ data }: { data: Data }) {
         <section id="gaps" className="view" aria-labelledby="gaps-title">
           <ViewHead id="gaps" title="Gaps" question="Are pages reaching the people they were built for?" />
           <p className="lede-sm">
-            Each cell is the share of a role&apos;s active people who opened that page at least once. A ring marks the
-            group a page was built for; <strong>Gap</strong> marks an intended group below 30%. {gapCount} gaps in this view.
+            Each cell is the share of a role&apos;s <strong>eligible</strong> people who opened that page at least once, the
+            same base as adoption on Who; n is the role&apos;s eligible people. A ring marks the group a page was built for;{" "}
+            <strong>Gap</strong> marks an intended group under {data.gapAt}% of its eligible people. {gapCount}{" "}
+            {gapCount === 1 ? "gap" : "gaps"} in this view.
+            {lowNRows.length > 0 && (
+              <>
+                {" "}
+                Hatched rows have fewer than {data.lowN} eligible people here: read with care. They are never flagged as gaps.
+              </>
+            )}
           </p>
           <div className="heat-toolbar">
             <div className="heat-mode" role="group" aria-label="Heatmap view">
@@ -481,17 +579,20 @@ export default function Dashboard({ data }: { data: Data }) {
                 </thead>
                 <tbody>
                   {d.gaps.map((g, r) => (
-                    <tr key={g.role}>
-                      <th scope="row">{g.role}</th>
+                    <tr key={g.role} className={g.lowN ? "low-n" : undefined}>
+                      <th scope="row">
+                        {g.role} <span className="heat-n">(n={fmt(g.eligible)})</span>
+                        {g.lowN && <span className="heat-care">read with care</span>}
+                      </th>
                       {g.cells.map((c, col) => (
                         <td
                           key={c.page}
                           className={`${c.intended ? "intended" : ""} ${c.gap ? "gap" : ""}`}
-                          style={{ background: rampFor(c.reach), color: inkFor(c.reach), ...({ "--r": r, "--c": col } as CSSProperties) }}
-                          data-tip-value={pct(c.reach)}
-                          data-tip-label={`${g.role} · ${c.page}${c.intended ? " · built for this role" : ""}${c.gap ? " · gap" : ""}`}
+                          style={{ background: g.lowN ? undefined : rampFor(c.reach), color: g.lowN ? undefined : inkFor(c.reach), ...({ "--r": r, "--c": col } as CSSProperties) }}
+                          data-tip-value={`${pctOf(c.reach, g.eligible)} (${fmt(c.users)} of ${fmt(g.eligible)})`}
+                          data-tip-label={`${g.role} · ${c.page} · of eligible ${g.role} people${c.intended ? " · built for this role" : ""}${c.gap ? " · gap" : ""}${g.lowN ? ` · fewer than ${data.lowN} people: read with care` : ""}`}
                         >
-                          {pct(c.reach)}
+                          {pctOf(c.reach, g.eligible)}
                           {c.intended && <span className="sr-only"> built for this role</span>}
                           {c.gap && <span className="gap-flag">Gap</span>}
                         </td>
@@ -502,23 +603,28 @@ export default function Dashboard({ data }: { data: Data }) {
               </table>
             </div>
           </div>
-          {heatMode === "3d" && <Heat3D rows={d.gaps} pages={data.pages} onTip={show} />}
+          {heatMode === "3d" && <Heat3D rows={d.gaps} pages={data.pages} lowN={data.lowN} onTip={show} />}
           <div className="heat-legend" aria-hidden="true">
             {RAMP_STEPS.map((r) => (
               <span key={r.color}>
                 <i style={{ background: r.color }} />
-                {r.from}–{r.to}%
+                {r.from}–{r.to}% of eligible
               </span>
             ))}
             <span>
               <i className="ring" /> built for this role
             </span>
+            {lowNRows.length > 0 && (
+              <span>
+                <i className="hatch" /> fewer than {data.lowN} people: read with care
+              </span>
+            )}
             {heatMode === "3d" && (
               <>
                 <span className="h3d-only">
                   <i className="gap" /> orange top: gap
                 </span>
-                <span className="h3d-only">Column height = share of the role&apos;s active people who opened the page.</span>
+                <span className="h3d-only">Column height = share of the role&apos;s eligible people who opened the page.</span>
               </>
             )}
           </div>
@@ -531,50 +637,165 @@ export default function Dashboard({ data }: { data: Data }) {
               <h3>Search funnel</h3>
               <BarList
                 caption="Search funnel"
-                max={d.friction.funnel[0].value}
-                rows={d.friction.funnel.map((f) => ({
-                  label: f.stage,
-                  value: f.value,
-                  display: fmt(f.value),
-                  tip: { value: fmt(f.value), label: `${f.stage}: ${pct((f.value / d.friction.funnel[0].value) * 100)} of searches` },
+                max={f.funnel[0].value}
+                rows={f.funnel.map((st) => ({
+                  label: st.stage,
+                  value: st.value,
+                  display: fmt(st.value),
+                  tip: { value: fmt(st.value), label: `${st.stage}: ${pct((st.value / f.funnel[0].value) * 100)} of searches` },
                 }))}
               />
-              <TableView title="Search funnel" head={["Stage", "Count"]} rows={d.friction.funnel.map((f) => [f.stage, f.value])} />
+              <p className="chart-note">
+                Counts search events, not page views. One visit to Catalog search can hold several searches or none, so the{" "}
+                {fmt(f.funnel[0].value)} searches here are not the {fmt(catalogViews)} Catalog search views on What.
+              </p>
+              <TableView
+                title="Search funnel"
+                head={["Stage", "Count", "Share of searches"]}
+                rows={f.funnel.map((st) => [st.stage, st.value, pct((st.value / f.funnel[0].value) * 100)])}
+              />
             </div>
             <div>
               <h3>Frustrated clicks per 100 views</h3>
               <BarList
                 caption="Rage and dead clicks per 100 views, top five pages"
-                rows={d.friction.struggle.map((p) => ({ label: p.page, value: p.perHundred, display: p.perHundred.toFixed(1), tip: { value: `${p.perHundred.toFixed(1)} per 100 views`, label: `${p.page}: ${fmt(p.views)} views` } }))}
+                rows={f.struggle.map((p) => ({ label: p.page, value: p.perHundred, display: p.perHundred.toFixed(1), tip: { value: `${p.perHundred.toFixed(1)} per 100 views`, label: `${p.page}: ${fmt(p.views)} views` } }))}
               />
               <p className="chart-note">Rage clicks (repeated fast clicks) and dead clicks (clicks that do nothing).</p>
-              <TableView title="Frustrated clicks per 100 views" head={["Page", "Per 100 views", "Views"]} rows={d.friction.struggle.map((p) => [p.page, p.perHundred.toFixed(1), p.views])} />
+              <TableView title="Frustrated clicks per 100 views" head={["Page", "Per 100 views", "Views"]} rows={f.struggle.map((p) => [p.page, p.perHundred.toFixed(1), p.views])} />
             </div>
           </div>
           <h3>Searches with no results, by week</h3>
           <LineChart
             caption="Share of searches with no results by week"
-            values={d.friction.noResultByWeek}
+            values={f.noResultByWeek}
             xLabels={weekLabels}
-            yMax={Math.max(40, Math.ceil(Math.max(...d.friction.noResultByWeek) / 10) * 10)}
+            yMax={Math.max(40, Math.ceil(Math.max(...f.noResultByWeek) / 10) * 10)}
             ySuffix="%"
             marker={{ index: data.fixWeek, label: "Search synonyms shipped" }}
-            tips={d.friction.noResultByWeek.map((v, i) => ({ value: `${pct(v)} no results`, label: weekName(i) }))}
+            tips={f.noResultByWeek.map((v, i) => ({ value: `${pctOf(v, f.searchByWeek[i].searches)} no results`, label: `${weekName(i)} · ${fmt(f.searchByWeek[i].noResult)} of ${fmt(f.searchByWeek[i].searches)} searches` }))}
           />
-          <TableView title="Searches with no results, by week" head={["Week starting", "No-result searches %"]} rows={d.friction.noResultByWeek.map((v, i) => [data.weeks[i], v.toFixed(1)])} />
-          <h3>Most common searches with no results</h3>
-          <BarList
-            caption="Top searches with no results"
-            rows={d.friction.topMisses.map((m) => ({ label: `“${m.query}”`, value: m.count, display: fmt(m.count), tip: { value: `${fmt(m.count)} searches`, label: `“${m.query}” returned nothing` } }))}
+          <TableView
+            title="Searches with no results, by week"
+            head={["Week starting", "Searches", "No results", "No-result rate"]}
+            rows={f.searchByWeek.map((w, i) => [data.weeks[i], w.searches, w.noResult, pctOf(f.noResultByWeek[i], w.searches)])}
           />
+          <h3>No-result rate before and after the fix</h3>
+          <div
+            className="compare-scroll"
+            role="region"
+            aria-label="No-result rate before and after the fix"
+            tabIndex={compareOverflows ? 0 : undefined}
+            ref={compareScrollRef}
+          >
+            <table className="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Who searched</th>
+                  <th scope="col">{before}</th>
+                  <th scope="col">{after}</th>
+                  <th scope="col">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    Everyone who searched
+                    <span className="cmp-n">
+                      {fmt(all.before.people)} people before, {fmt(all.after.people)} after
+                    </span>
+                  </th>
+                  <td>
+                    {pctOf(all.before.rate, all.before.searches)}
+                    <span className="cmp-n">{fmt(all.before.searches)} searches</span>
+                  </td>
+                  <td>
+                    {pctOf(all.after.rate, all.after.searches)}
+                    <span className="cmp-n">{fmt(all.after.searches)} searches</span>
+                  </td>
+                  <td>{change1(all.before.rate, all.after.rate)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    Same people
+                    <span className="cmp-n">{fmt(same.people)} who searched in both periods</span>
+                  </th>
+                  <td>
+                    {pctOf(same.before.rate, same.before.searches)}
+                    <span className="cmp-n">{fmt(same.before.searches)} searches</span>
+                  </td>
+                  <td>
+                    {pctOf(same.after.rate, same.after.searches)}
+                    <span className="cmp-n">{fmt(same.after.searches)} searches</span>
+                  </td>
+                  <td>{change1(same.before.rate, same.after.rate)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p className="chart-note">
-            Most misses are other words for pages that already exist: “EOL dates” and “end of life” mean Lifecycle dates,
-            and “price sheet” means Partner pricing. So the week 9 fix added search synonyms for the pages that already exist.
+            The drop starts the week the fix shipped, but this is a before-and-after comparison with no control group, so the
+            data can&apos;t rule out other changes that week. Weeks 1 to {data.fixWeek} were also rapid onboarding (weekly active
+            people went from {fmt(s.weeklyActive[0])} to {fmt(s.weeklyActive[data.fixWeek - 1])}), and new people search in
+            their own words; the same-people row compares only people who searched in both periods, so it shows the drop is not
+            just a change in who was searching.
+          </p>
+          <h3>Top searches with no results, before and after the fix</h3>
+          <div
+            className="query-scroll"
+            role="region"
+            aria-label="Top searches with no results, before and after the fix"
+            tabIndex={queryOverflows ? 0 : undefined}
+            ref={queryScrollRef}
+          >
+            <table className="queries" ref={queryTableRef}>
+              <thead>
+                <tr>
+                  <th scope="col">Search</th>
+                  <th scope="col">
+                    {before} <span className="q-sub">(before)</span>
+                  </th>
+                  <th scope="col">
+                    {after} <span className="q-sub">(after)</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {f.queries.map((q, i) => (
+                  <tr key={q.query} className={q.inFix ? "fixed" : "failing"}>
+                    <th scope="row">
+                      “{q.query}”<span className="q-tag">{q.inFix ? "in the fix" : "not in the fix"}</span>
+                    </th>
+                    {[q.before, q.after].map((p, k) => (
+                      <td key={k} {...{ "data-tip-value": `${pctOf(p.rate, p.searches)} no results`, "data-tip-label": `“${q.query}”, ${k ? after : before}: ${fmt(p.noResult)} of ${fmt(p.searches)} searches` }}>
+                        <span className="q-rate">{pctOf(p.rate, p.searches)}</span>
+                        <span className="q-bar" aria-hidden="true">
+                          <i style={{ "--v": p.rate / 100, "--i": i } as CSSProperties} />
+                        </span>
+                        <span className="q-n">
+                          {fmt(p.noResult)} of {fmt(p.searches)}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="chart-note">
+            The rate is the share of that search that returned nothing; under it, searches with no results of all
+            searches for that term. The week {fixFrom} synonyms covered {list(covered)}, which
+            now almost always find a page. {list(notCovered)} {notCovered.length === 1 ? "was" : "were"} not in the fix and still
+            fail{f.queries.find((q) => q.query === "price sheet" && !q.inFix) ? ": “price sheet” means Partner pricing, which was left out of the synonym list" : ""}
+            {f.queries.find((q) => q.query === "roadmap" && !q.inFix) ? ", and no page answers “roadmap”" : ""}.
           </p>
         </section>
 
         <section id="notes" className="view" aria-labelledby="notes-title">
           <ViewHead id="notes" title="Data notes" question="What was cleaned, and how are the numbers defined?" />
+          <p className="chart-note fresh-note">
+            Data as of {day(data.asOf, true)} · source: {data.source} · {data.refresh}. Weeks start Monday, UTC.
+          </p>
           <div className="two-col">
             <div>
               <h3>Cleaning log (all regions)</h3>
@@ -609,16 +830,52 @@ export default function Dashboard({ data }: { data: Data }) {
               <h3>Definitions</h3>
               <ul className="defs">
                 <li>
-                  <strong>Eligible:</strong> everyone with access to the product, by role and region.
+                  <strong>Eligible:</strong> everyone with access to the product, by role and region. It is the base for
+                  adoption, for the Gaps heatmap and for stickiness.
                 </li>
                 <li>
                   <strong>Active:</strong> at least one event in the period, after cleaning.
                 </li>
                 <li>
-                  <strong>Duplicate:</strong> same person, time, page and event logged twice.
+                  <strong>New and returning:</strong> a person is new in their first active week and returning in any later
+                  week they are active. Stickiness is the latest week&apos;s active people divided by eligible people.
                 </li>
                 <li>
-                  <strong>Gap:</strong> a page reaching under 30% of the role it was built for.
+                  <strong>Week:</strong> Monday 00:00 to Sunday 23:59, UTC. Week 1 starts {day(data.weeks[0], true)}.
+                </li>
+                <li>
+                  <strong>Searches:</strong> each query submitted in Catalog search. One visit to that page can hold several
+                  searches or none, so searches are not page views.
+                </li>
+                <li>
+                  <strong>Returned results:</strong> searches that returned at least one result.{" "}
+                  <strong>Result clicked:</strong> searches where the person opened a result.
+                </li>
+                <li>
+                  <strong>No-result rate:</strong> searches with zero results divided by searches. A period&apos;s rate pools
+                  every search in it; it is not an average of weekly rates.
+                </li>
+                <li>
+                  <strong>Same people:</strong> people who searched at least once in weeks 1 to {data.fixWeek} and at least once
+                  in weeks {fixFrom} to {lastWeek}.
+                </li>
+                <li>
+                  <strong>Reach (Gaps):</strong> the share of a role&apos;s eligible people who opened the page at least once.
+                </li>
+                <li>
+                  <strong>Gap:</strong> a page reaching under {data.gapAt}% of the eligible people in the role it was built for.{" "}
+                  {data.gapAt}% was agreed with page owners as the minimum useful reach.
+                </li>
+                <li>
+                  <strong>Small groups:</strong> a role with fewer than {data.lowN} eligible people in the selected region is
+                  hatched and marked &ldquo;read with care&rdquo;, and is never flagged as a gap or ranked.
+                </li>
+                <li>
+                  <strong>Percentages:</strong> one decimal place, shown without decimals when the group is under 100 people
+                  (or 100 searches).
+                </li>
+                <li>
+                  <strong>Duplicate:</strong> same person, time, page and event logged twice.
                 </li>
                 <li>
                   <strong>Not measured:</strong> time on page and task success. This log cannot show them, so the dashboard

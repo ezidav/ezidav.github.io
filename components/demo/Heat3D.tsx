@@ -1,7 +1,8 @@
 "use client";
 
 // The Gaps heatmap as a small "data city": one column per role × page, its height the share of the role's
-// active people who opened the page. CSS 3D transforms only (no WebGL). Loaded on demand by Dashboard.tsx
+// eligible people who opened the page (the adoption base). Roles with too few eligible people in the
+// selected region are drawn grey and hatched, and never flagged. CSS 3D transforms only (no WebGL). Loaded on demand by Dashboard.tsx
 // when the reader picks "3D", so it costs nothing until then.
 //
 // Motion rules: rotation is one transform on .h3d-scene, written through --rx/--rz (never a React render
@@ -11,11 +12,12 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { animate } from "motion/react";
-import { TableView, pct, rampFor } from "./charts";
+import { TableView, fmt, pctOf, rampFor } from "./charts";
 import "./heat3d.css";
 
-type Cell = { page: string; reach: number; intended: boolean; gap: boolean };
-type Row = { role: string; cells: Cell[] };
+type Cell = { page: string; users: number; reach: number; intended: boolean; gap: boolean };
+type Row = { role: string; eligible: number; lowN: boolean; cells: Cell[] };
+const roleLabel = (g: Row) => `${g.role} (n=${fmt(g.eligible)})`;
 
 // Scene geometry in design pixels (heat3d.css uses the same numbers); the whole scene is scaled to fit its
 // panel (--fit) and centred in it (--ox, --oy).
@@ -75,9 +77,10 @@ function sceneBounds(rx: number, rz: number, nR: number, nC: number, f: number, 
   return box;
 }
 
-const describe = (role: string, c: Cell) => `${role}, ${c.page}: ${pct(c.reach)}${c.intended ? ", built for this role" : ""}${c.gap ? ", Gap" : ""}`;
-
-export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: string[]; onTip: (el: Element | null) => void }) {
+export default function Heat3D({ rows, pages, lowN, onTip }: { rows: Row[]; pages: string[]; lowN: number; onTip: (el: Element | null) => void }) {
+  const care = `fewer than ${lowN} people: read with care`;
+  const describe = (g: Row, c: Cell) =>
+    `${g.role}, ${c.page}: ${pctOf(c.reach, g.eligible)} of ${fmt(g.eligible)} eligible ${g.role} people${c.intended ? ", built for this role" : ""}${c.gap ? ", Gap" : ""}${g.lowN ? `, ${care}` : ""}`;
   const helpId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -167,7 +170,10 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
 
   // Fit the scene into the panel at every width: scale it so its default view fills the stage, centred.
   // Labels grow in design px as the scene shrinks (heat3d.css), so the fit is solved twice.
-  const roleChars = Math.max(...rows.map((r) => r.role.length));
+  // Wide panels show n next to each role; narrow ones (under 700px) leave it to the tooltip and table, so the
+  // labels keep clear of each other (heat3d.css hides .h3d-n there).
+  const roleChars = Math.max(...rows.map((r) => roleLabel(r).length));
+  const roleCharsNarrow = Math.max(...rows.map((r) => r.role.length));
   const pageChars = Math.max(...pages.map((p) => p.length));
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -191,10 +197,11 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
       const help = (stage.previousElementSibling as HTMLElement | null)?.offsetHeight ?? 0;
       const slant = pageSlant();
       let k = 1;
-      let b = sceneBounds(v.rx, v.rz, nR, nC, lab, roleChars, pageChars, slant);
+      const rc = sw < 700 ? roleCharsNarrow : roleChars;
+      let b = sceneBounds(v.rx, v.rz, nR, nC, lab, rc, pageChars, slant);
       for (let i = 0; i < 3; i++) {
         k = Math.min((sw - 12) / (b.x1 - b.x0), (sh - 16 - help) / (b.y1 - b.y0), 1.1);
-        b = sceneBounds(v.rx, v.rz, nR, nC, lab / k, roleChars, pageChars, slant);
+        b = sceneBounds(v.rx, v.rz, nR, nC, lab / k, rc, pageChars, slant);
       }
       stage.style.setProperty("--lab", `${lab}px`);
       stage.style.setProperty("--slant", `${-slant}deg`);
@@ -208,7 +215,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
     ro.observe(stage);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nR, nC, roleChars, pageChars]);
+  }, [nR, nC, roleChars, roleCharsNarrow, pageChars]);
 
   // Entering 3D: the columns grow from the floor in a diagonal cascade (CSS keys it off data-grow).
   useLayoutEffect(() => {
@@ -232,7 +239,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
     const h = hot.current;
     if (!h?.key) return;
     onTip(colAt(h.r, h.c));
-    announce(describe(rows[h.r].role, rows[h.r].cells[h.c]));
+    announce(describe(rows[h.r], rows[h.r].cells[h.c]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataKey]);
 
@@ -295,12 +302,58 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
       return;
     }
     // A tap (no drag): highlight the column under it. The dashboard's own pointerover handler has already
-    // opened the tooltip for it.
-    const col = (e.target as Element).closest<HTMLElement>(".h3d-col");
+    // opened the tooltip for the element it hit.
+    const hit = (e.target as Element).closest<HTMLElement>(".h3d-col");
+    const col = e.pointerType === "touch" ? tappedCol(e.clientX, e.clientY) ?? hit : hit;
     if (col && e.type === "pointerup") {
       const [r, c] = col.dataset.rc!.split("-").map(Number);
       setHot({ r, c, key: false });
+      if (col !== hit) onTip(col);
     }
+  };
+  // Chrome's hit test in a preserve-3d scene can hand a tap on a short front column to a taller column
+  // behind it. For a tap, take the column whose top face is under the finger, nearest row first (a nearer
+  // column is always drawn over a farther one).
+  // A rotated top face is a slanted four-sided shape on screen, and its bounding box is larger than the
+  // face, so neighbouring boxes overlap. The box is only a quick filter: the final test uses the face's
+  // real corners, read from four zero-size probes placed at its corners for the moment of the tap.
+  const onFace = (face: Element, x: number, y: number) => {
+    const probes = ["0 0", "100% 0", "100% 100%", "0 100%"].map((at) => {
+      const [l, t] = at.split(" ");
+      const p = document.createElement("span");
+      p.style.cssText = `position:absolute;width:0;height:0;left:${l};top:${t};pointer-events:none`;
+      face.appendChild(p);
+      return p;
+    });
+    const q = probes.map((p) => p.getBoundingClientRect());
+    probes.forEach((p) => p.remove());
+    // Inside a convex shape, the point sits on the same side of every edge.
+    let sign = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = q[i];
+      const b = q[(i + 1) % 4];
+      const cross = (b.left - a.left) * (y - a.top) - (b.top - a.top) * (x - a.left);
+      if (Math.abs(cross) < 1e-6) continue;
+      const s = Math.sign(cross);
+      if (sign && s !== sign) return false;
+      sign = s;
+    }
+    return true;
+  };
+  const tappedCol = (x: number, y: number) => {
+    const s = sceneRef.current;
+    if (!s) return null;
+    let best: HTMLElement | null = null;
+    let bestR = -1;
+    for (const col of s.querySelectorAll<HTMLElement>(".h3d-col")) {
+      const face = col.querySelector(".ft")!;
+      const b = face.getBoundingClientRect();
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
+      if (!onFace(face, x, y)) continue;
+      const r = Number(col.dataset.rc!.split("-")[0]);
+      if (r > bestR) [best, bestR] = [col, r];
+    }
+    return best;
   };
   const onPointerOver = (e: PointerEvent<HTMLDivElement>) => {
     if (drag.current?.moved) return;
@@ -350,7 +403,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
     e.preventDefault();
     setHot({ r, c, key: true });
     onTip(colAt(r, c));
-    announce(describe(rows[r].role, rows[r].cells[c]));
+    announce(describe(rows[r], rows[r].cells[c]));
   };
   const onBlur = () => {
     if (hot.current?.key) {
@@ -359,7 +412,10 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
     }
   };
 
-  const tableRows = rows.map((g) => [g.role, ...g.cells.map((c) => `${pct(c.reach)}${c.intended ? " (built for)" : ""}${c.gap ? " Gap" : ""}`)]);
+  const tableRows = rows.map((g) => [
+    `${roleLabel(g)}${g.lowN ? ", read with care" : ""}`,
+    ...g.cells.map((c) => `${pctOf(c.reach, g.eligible)}${c.intended ? " (built for)" : ""}${c.gap ? " Gap" : ""}`),
+  ]);
 
   return (
     <div className="h3d" ref={rootRef}>
@@ -392,7 +448,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
       {/* Sits over the top-left corner of the stage, which the scene leaves empty (see the fit above). */}
       <p className="h3d-help" id={helpId}>
         Drag to turn. Arrow keys step through the columns; Escape clears.
-        <span className="sr-only"> Column height is the share of the role&apos;s active people who opened the page. An orange top marks a gap.</span>
+        <span className="sr-only"> Column height is the share of the role&apos;s eligible people who opened the page. An orange top marks a gap. Grey hatched columns are roles with {care}.</span>
       </p>
       <div
         className="h3d-stage"
@@ -417,6 +473,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
             {rows.map((g, r) => (
               <span className="h3d-label h3d-role" key={g.role} style={{ "--x": "-14px", "--y": `${r * P + P / 2}px` } as CSSProperties}>
                 {g.role}
+                <span className="h3d-n"> (n={fmt(g.eligible)})</span>
               </span>
             ))}
             {pages.map((p, c) => (
@@ -428,10 +485,10 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
               g.cells.map((cell, c) => (
                 <div
                   key={cell.page}
-                  className={`h3d-col${cell.intended ? " intended" : ""}${cell.gap ? " gap" : ""}`}
+                  className={`h3d-col${cell.intended ? " intended" : ""}${cell.gap ? " gap" : ""}${g.lowN ? " low-n" : ""}`}
                   data-rc={`${r}-${c}`}
-                  data-tip-value={pct(cell.reach)}
-                  data-tip-label={`${g.role} · ${cell.page}${cell.intended ? " · built for this role" : ""}${cell.gap ? " · gap" : ""}`}
+                  data-tip-value={`${pctOf(cell.reach, g.eligible)} (${fmt(cell.users)} of ${fmt(g.eligible)})`}
+                  data-tip-label={`${g.role} · ${cell.page} · of eligible ${g.role} people${cell.intended ? " · built for this role" : ""}${cell.gap ? " · gap" : ""}${g.lowN ? ` · ${care}` : ""}`}
                   style={
                     {
                       left: c * P,
@@ -439,7 +496,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
                       "--h": Math.max(cell.reach, 0.8) / 100,
                       "--r": r,
                       "--c": c,
-                      "--fill": rampFor(cell.reach),
+                      "--fill": g.lowN ? "#c9ccd3" : rampFor(cell.reach),
                     } as CSSProperties
                   }
                 >
@@ -468,7 +525,7 @@ export default function Heat3D({ rows, pages, onTip }: { rows: Row[]; pages: str
       </div>
       </div>
       <p className="sr-only" aria-live="polite" ref={liveRef} />
-      <TableView title="Gaps heatmap" head={["Role", ...pages]} rows={tableRows} />
+      <TableView title="Gaps heatmap, share of each role's eligible people" head={["Role", ...pages]} rows={tableRows} />
     </div>
   );
 }
