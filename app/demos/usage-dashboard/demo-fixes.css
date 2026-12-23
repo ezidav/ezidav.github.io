@@ -1,0 +1,600 @@
+/* Accessibility and mobile fixes for the usage dashboard demo.
+   Loaded by app/demos/usage-dashboard/page.tsx after app/globals.css. Every selector is scoped under
+   .dash and is at least as specific as the rule it overrides, so it wins whatever the load order. */
+
+/* ---------- KPI tiles: one value size for all four ---------- */
+.dash .stats .stat-value,
+.dash .stats .stat:first-child .stat-value { font-size: 34px; }
+
+/* ---------- KPI tiles: four across on wide screens, two by two below ----------
+   The base auto-fit rule in globals.css gives three columns at tablet widths, which leaves the fourth
+   tile alone on a second row. Fixed counts instead; the phone rule below keeps 2x2 at 480px and under. */
+.dash .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1024px) {
+  .dash .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Region chips: one row that scrolls sideways instead of wrapping ---------- */
+.dash .dash-controls .segmented {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  /* Room for the 2.5px focus outline (offset 3px) so the scroll box does not clip it. */
+  padding: 6px 6px 6px 0;
+  margin: -6px 0;
+  scrollbar-width: thin;
+}
+.dash .dash-controls .segmented > * { flex: none; }
+
+/* ---------- Gaps heatmap: "built for this role" ring visible on every fill ----------
+   An ink band (16.5:1 against white) between the white page gap and a white inner band, so the
+   ink band has white on both sides on every ramp step, from #e9ecfb to #1c2f97. The white band
+   adds 11:1 against the darkest fills. Gap cells keep their orange ring (5.5:1 against white). */
+.dash .heat td.intended { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px #fff; }
+.dash .heat td.intended.gap { box-shadow: inset 0 0 0 2px #b4461a, inset 0 0 0 4px #fff; }
+.dash .heat-legend i.ring { background: var(--viz-1); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px #fff; }
+.dash .heat-scroll:focus-visible { outline-offset: 2px; }
+
+/* ---------- Tooltip: hoverable, wraps on narrow screens ---------- */
+.dash .tip {
+  pointer-events: auto;
+  white-space: normal;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  border: 1px solid transparent; /* becomes a visible edge in forced colors */
+}
+/* Invisible bridge over the 8px gap between the tooltip and its mark, so the pointer can move
+   onto the tooltip without passing over another element and closing it. */
+.dash .tip::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 480px) {
+  .dash .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dash .stats .stat { padding: 12px 14px; }
+  .dash .stats .stat-value,
+  .dash .stats .stat:first-child .stat-value { font-size: 30px; }
+}
+
+/* ---------- Windows High Contrast and other forced-colors modes ---------- */
+@media (forced-colors: active) {
+  /* Bars, line dots and sparklines: keep the marks, drawn in the text color. */
+  .dash .bar,
+  .dash .dot { forced-color-adjust: none; background: CanvasText; }
+  .dash .dot { box-shadow: 0 0 0 2px Canvas; }
+  .dash .line-plot svg polyline,
+  .dash .spark polyline { stroke: CanvasText; }
+  .dash .line-plot svg polygon { fill: CanvasText; }
+
+  /* Heatmap: keep the ramp (cells pick their own ink) and add a system-color outline for intended cells. */
+  .dash .heat td,
+  .dash .heat-legend i { forced-color-adjust: none; }
+  .dash .heat td.intended,
+  .dash .heat td.intended.gap { outline: 2px solid CanvasText; outline-offset: 0; }
+  .dash .heat-legend i.ring { outline: 2px solid CanvasText; outline-offset: -2px; }
+
+  /* Pressed region button. */
+  .dash .segmented button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .dash .tip { border-color: CanvasText; }
+}
+
+/* ---------- Gaps heatmap: show that more columns sit off-screen ----------
+   The cells paint their own opaque fills, so a background-attachment scroll shadow on the scroller
+   would be hidden behind them. Instead a fade overlays the right edge of a wrapper; Dashboard.tsx sets
+   data-more only while the table overflows and is not scrolled to its end. The hint text above the
+   heatmap is shown only while the table overflows (the hidden attribute is set otherwise). */
+.dash .heat-hint { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.dash .heat-hint[hidden] { display: none; }
+.dash .heat-wrap { position: relative; }
+.dash .heat-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(255 255 255 / 0), #fff 85%);
+  box-shadow: inset -6px 0 6px -6px rgb(21 32 43 / 0.45);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.dash .heat-wrap[data-more]::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .dash .heat-wrap::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .dash .heat-wrap::after { display: none; }
+}
+
+/* =====================================================================================
+   Glass and motion
+   A faint cobalt wash sits behind the dashboard so the frosted panels have something to show.
+   Every panel stays near white (82% white or more), so text contrast is the same as on the
+   plain page. Motion is opt-in: transitions live inside prefers-reduced-motion: no-preference,
+   and the scripted parts (count-up, chart reveal, region crossfade) check the same setting.
+   ===================================================================================== */
+.demo-stage {
+  --glass: rgb(255 255 255 / 0.8);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --glass-edge: rgb(47 75 216 / 0.14);
+  --glass-shadow: 0 1px 2px rgb(21 32 43 / 0.04), 0 14px 34px -18px rgb(31 47 140 / 0.32);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  margin-top: 24px;
+  padding: 4px 0 56px;
+  background:
+    linear-gradient(to bottom, #fff, rgb(255 255 255 / 0) 140px),
+    linear-gradient(to top, #fff, rgb(255 255 255 / 0) 220px),
+    radial-gradient(620px 460px at 0% 300px, rgb(47 75 216 / 0.16), transparent 70%),
+    radial-gradient(600px 480px at 100% 640px, rgb(99 91 255 / 0.15), transparent 70%),
+    radial-gradient(720px 540px at 12% 1500px, rgb(47 75 216 / 0.12), transparent 70%),
+    radial-gradient(660px 520px at 96% 2250px, rgb(99 91 255 / 0.12), transparent 70%),
+    #f6f7fe;
+  background-size: 100% 100%, 100% 100%, 100% 2600px, 100% 2600px, 100% 2600px, 100% 2600px, auto;
+  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y, repeat-y, repeat-y, repeat;
+}
+
+/* ---------- Sticky controls: a frosted bar the charts scroll under ----------
+   It pins flush to the top of the viewport (top: 0), so there is no strip above it where half-cut text
+   can show. Once it is pinned, Dashboard.tsx sets data-stuck and its top corners square off, so nothing
+   peeks past them either. The 6px above it lives on the sentinel, so "stuck" flips exactly when the bar
+   reaches the top. Only this bar keeps a backdrop blur; the large panels below have none (see .view). */
+.dash .dash-stick-sentinel { height: 6px; }
+.dash .dash-controls {
+  top: 0;
+  margin-top: 0;
+  padding: 10px 14px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--glass-shadow);
+}
+@media (min-width: 821px) {
+  .dash .dash-controls[data-stuck] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top-color: transparent;
+  }
+  /* Focus not obscured (WCAG 2.4.11): anything focusable stops at least 20px below the bar when the
+     browser scrolls it into view. --bar-h is the bar's live height, set by Dashboard.tsx. */
+  .dash :is(a[href], button, summary, [tabindex], input, select, textarea) {
+    scroll-margin-top: calc(var(--bar-h, 72px) + 20px);
+  }
+}
+/* Below 821px the bar is not sticky (globals.css). No blur there: a near-opaque fill costs nothing to paint. */
+@media (max-width: 820px) {
+  .dash .dash-controls {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(255 255 255 / 0.95);
+  }
+}
+/* Phone landscape and other short screens: one compact row. The view links scroll sideways in it
+   instead of wrapping onto a second line, so the bar stays about 46px tall. */
+@media (min-width: 821px) and (max-height: 500px) {
+  .dash .dash-controls { flex-wrap: nowrap; gap: 10px; padding: 5px 10px; }
+  .dash .dash-controls .seg-label { display: none; }
+  .dash .dash-controls .segmented { flex: none; gap: 4px; }
+  .dash .segmented button { padding: 4px 10px; }
+  .dash .view-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* Room for the focus outline so the scroll box does not clip it. */
+    padding: 4px;
+    margin: -4px 0;
+    scrollbar-width: none;
+  }
+  .dash .view-nav a { flex: none; padding: 2px 9px; }
+}
+
+/* Region buttons: translucent chips with one cobalt pill that slides to the pressed one. */
+.dash .segmented button {
+  position: relative;
+  isolation: isolate;
+  background: rgb(255 255 255 / 0.7);
+  border-color: var(--glass-edge);
+}
+.dash .segmented button[aria-pressed="true"] { background: transparent; color: #fff; border-color: transparent; }
+.dash .seg-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 4px 12px -4px rgb(47 75 216 / 0.6);
+}
+
+/* View links: the one in view gets a soft cobalt pill that follows the reader down the page. */
+.dash .view-nav { gap: 2px; }
+.dash .view-nav a { position: relative; isolation: isolate; padding: 3px 10px; border-radius: 99px; }
+.dash .view-nav a[aria-current] { color: var(--ink); }
+.dash .nav-pill { position: absolute; inset: 0; z-index: -1; border-radius: 99px; background: rgb(47 75 216 / 0.1); box-shadow: inset 0 0 0 1px rgb(47 75 216 / 0.14); }
+
+/* ---------- Views: frosted panels ---------- */
+.dash .view {
+  margin-top: 20px;
+  padding: 30px 30px 26px;
+  border: 1px solid var(--glass-edge);
+  border-bottom-color: var(--glass-edge);
+  border-radius: 20px;
+  background:
+    radial-gradient(560px 220px at 0 0, rgb(47 75 216 / 0.045), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.92), var(--glass));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), var(--glass-shadow);
+  /* No backdrop-filter: the panels are tall, and blurring them made every scroll frame repaint a large
+     area. The look comes from the translucent fill, edge, highlight and the wash behind them. */
+  scroll-margin-top: 24px;
+}
+@media (min-width: 821px) {
+  .dash .view { scroll-margin-top: calc(var(--bar-h, 72px) + 16px); }
+}
+@media (max-width: 600px) {
+  .dash .view { padding: 22px 16px 18px; border-radius: 16px; }
+}
+.dash .heat-wrap::after { background: linear-gradient(to right, rgb(251 251 255 / 0), #fbfbff 85%); }
+
+/* ---------- KPI tiles: glass cards with a cobalt top edge; they lift a little on hover ---------- */
+.dash .stats .stat {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.95), rgb(246 247 254 / 0.85));
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 22px -16px rgb(31 47 140 / 0.45);
+}
+.dash .stats .stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), rgb(99 91 255 / 0.55), transparent);
+}
+.dash .stat-value { font-variant-numeric: tabular-nums; }
+
+/* ---------- Motion (only when the reader has not asked for less) ----------
+   Springs are sampled into linear() easings (an underdamped spring: --spring-soft has a small, slow
+   overshoot, --spring-pop a quicker one). Only transform, opacity, clip-path and a brief filter move.
+   Reveal transitions are keyed to data-reveal="in" only: after the entrance, useReveal sets "done",
+   which drops them, so a later region change (charts.tsx, Dashboard.tsx) can move the same marks
+   without a delayed transition fighting it. */
+.demo-stage {
+  --spring-soft: linear(0, 0.036, 0.126, 0.246, 0.377, 0.506, 0.627, 0.733, 0.821, 0.893, 0.948, 0.988, 1.016, 1.033, 1.042, 1.046, 1.045, 1.041, 1.036, 1.03, 1.024, 1.018, 1.013, 1.009, 1.006, 1.003, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 1);
+  --spring-pop: linear(0, 0.042, 0.146, 0.282, 0.43, 0.574, 0.703, 0.813, 0.901, 0.968, 1.015, 1.045, 1.062, 1.068, 1.067, 1.061, 1.052, 1.042, 1.032, 1.023, 1.015, 1.008, 1.003, 1, 0.997, 0.996, 0.995, 0.995, 0.996, 0.996, 0.997, 0.998, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dash .segmented button { transition: color 0.25s ease, border-color 0.2s ease; }
+  .dash .view-nav a { transition: color 0.2s ease, background-color 0.2s ease; }
+
+  /* Data changes (region switch): heat cells ease to their new colours. Bars morph with transforms
+     (useBarMorph in charts.tsx); their width itself never transitions. */
+  .dash .heat td { transition: background-color 0.45s ease, color 0.45s ease, scale 0.25s var(--ease-out), box-shadow 0.25s ease; }
+
+  /* Reveal on scroll. data-reveal is only ever set by script after mount (see useReveal). */
+  .dash [data-reveal] .bar { transform-origin: left center; }
+  .dash [data-reveal="in"] .bar { transition: transform 0.97s var(--spring-soft) calc(var(--i, 0) * 65ms); }
+  .dash [data-reveal="in"] .bar-value { transition: opacity 0.4s ease calc(var(--i, 0) * 65ms + 0.35s), translate 0.6s var(--ease-out) calc(var(--i, 0) * 65ms + 0.3s); }
+  .dash [data-reveal="pending"] .bar { transform: scaleX(0); }
+  .dash [data-reveal="pending"] .bar-value { opacity: 0; translate: -8px 0; }
+
+  .dash .line-plot[data-reveal="in"] svg,
+  .dash .spark[data-reveal="in"] { transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.35, 1); }
+  .dash .line-plot[data-reveal="pending"] svg,
+  .dash .spark[data-reveal="pending"] { clip-path: inset(-10px 100% -10px 0); }
+  .dash .line-plot[data-reveal="in"] svg,
+  .dash .spark[data-reveal="in"] { clip-path: inset(-10px -10px -10px 0); }
+  /* Dots pop on as the line's drawing edge passes them. */
+  .dash .line-plot[data-reveal="in"] .dot { transition: opacity 0.2s ease calc(var(--i, 0) * 95ms + 0.15s), transform 0.57s var(--spring-pop) calc(var(--i, 0) * 95ms + 0.15s); }
+  .dash .line-plot[data-reveal="pending"] .dot { opacity: 0; transform: scale(0); }
+  .dash .line-plot[data-reveal="in"] :is(.ref-h, .ref-v) { transition: opacity 0.5s ease 0.9s, clip-path 0.7s var(--ease-out) 0.9s; }
+  .dash .line-plot[data-reveal="pending"] .ref-h { opacity: 0; clip-path: inset(0 100% 0 0); }
+  .dash .line-plot[data-reveal="pending"] .ref-v { opacity: 0; clip-path: inset(100% 0 0 0); }
+  .dash .line-plot[data-reveal="in"] .ref-h { clip-path: inset(-20px -200px -20px -10px); }
+  .dash .line-plot[data-reveal="in"] .ref-v { clip-path: inset(-10px -400px -10px -400px); }
+
+  /* Heatmap: cells cascade in along the diagonals, top-left first. */
+  .dash .heat[data-reveal="in"] td {
+    transition: background-color 0.45s ease, color 0.45s ease,
+      opacity 0.35s ease calc((var(--c, 0) + var(--r, 0)) * 38ms),
+      transform 0.57s var(--spring-pop) calc((var(--c, 0) + var(--r, 0)) * 38ms);
+  }
+  .dash .heat[data-reveal="pending"] td { opacity: 0; transform: scale(0.6); }
+}
+
+/* ---------- Print: flat, everything visible ---------- */
+@media print {
+  .demo-stage { background: none; }
+  .dash .view, .dash .stats .stat, .dash .dash-controls { box-shadow: none; backdrop-filter: none; background: none; }
+  .dash [data-reveal] * { opacity: 1 !important; transform: none !important; }
+  .dash [data-reveal] svg, .dash svg[data-reveal] { clip-path: none !important; }
+}
+
+/* ---------- Forced colors: solid panels, system colors, no glass ---------- */
+@media (forced-colors: active) {
+  .demo-stage { background: Canvas; }
+  .dash .view,
+  .dash .stats .stat,
+  .dash .dash-controls {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .dash .stats .stat::before,
+  .dash .seg-pill,
+  .dash .nav-pill { display: none; }
+  .dash .segmented button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .dash .view-nav a[aria-current] { text-decoration: underline; }
+}
+
+/* Phones: wrap the region buttons onto a second line instead of hiding APAC off the edge. */
+@media (max-width: 640px) {
+  .dash .dash-controls .segmented { flex-wrap: wrap; overflow-x: visible; row-gap: 8px; }
+}
+
+/* ---------- Bars: length exactly proportional to the value ----------
+   The bar's width is a percentage of the track's content box. The value label sits after the bar and
+   runs into the track's right padding, which is reserved for it (gap + up to 7 characters, in the
+   label's own font size, so it scales with text zoom). globals.css capped the bar at
+   calc(100% - 56px), which flattened the longest bars; that cap is removed. */
+.dash .bar-track { font-size: 13.5px; padding-right: calc(7ch + 8px); }
+.dash .bar { max-width: none; }
+
+/* ---------- Gaps heatmap: role labels stay pinned while the table scrolls sideways ---------- */
+.dash .heat :is(thead th:first-child, tbody th) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fbfbff;
+  /* Cover the 2px border-spacing on every side, so no cell edge shows beside or between the labels. */
+  box-shadow: 0 0 0 2px #fbfbff;
+}
+.dash .heat tbody th { vertical-align: middle; }
+/* Column headers wrap and size with the text (em), so they never overlap at 200% text size. */
+.dash .heat thead th {
+  max-width: 6.5em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.dash .heat td { min-width: 4.75em; }
+@media (forced-colors: active) {
+  .dash .heat :is(thead th:first-child, tbody th) { background: Canvas; box-shadow: none; }
+}
+
+/* ---------- Table views: fit the width where they can, scroll (focusable) where they cannot ---------- */
+.dash .table-view table { width: 100%; }
+.dash .table-view :is(th, td) { padding-right: 12px; }
+.dash .table-view :is(th, td):last-child { padding-right: 0; }
+.dash .table-view thead th { vertical-align: bottom; }
+.dash .table-scroll:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+/* =====================================================================================
+   Motion pass: entrance, aurora, tiles, scroll progress, hover focus, tooltip
+   Everything below sits inside prefers-reduced-motion: no-preference (or is static), and every
+   final state is what the server rendered. Nothing in view at load is hidden: the entrance starts
+   each element visible (dimmed, slightly low and soft) and only settles it.
+   ===================================================================================== */
+
+/* ---------- Aurora: a slow drift of light behind the panels ----------
+   One viewport-tall layer that sticks to the top of the stage and takes no space (negative margin),
+   so it never adds height or shifts layout. Three soft radial blobs move by transform only, on the
+   compositor. Paused when the stage is off screen (data-offscreen, set by Dashboard.tsx), and absent
+   under reduced motion, forced colours and print. */
+.demo-stage { isolation: isolate; }
+.aurora {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100vh;
+  margin-bottom: -100vh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.aurora span {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+.aurora span:nth-child(1) { left: -30vmax; top: -20vmax; background: radial-gradient(closest-side, rgb(47 75 216 / 0.13), transparent); }
+.aurora span:nth-child(2) { right: -32vmax; top: 10vh; background: radial-gradient(closest-side, rgb(99 91 255 / 0.12), transparent); }
+.aurora span:nth-child(3) { left: 20vw; bottom: -45vmax; background: radial-gradient(closest-side, rgb(56 189 248 / 0.09), transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .aurora span { will-change: transform; animation: aurora-a 26s ease-in-out infinite alternate; }
+  .aurora span:nth-child(2) { animation-name: aurora-b; animation-duration: 31s; }
+  .aurora span:nth-child(3) { animation-name: aurora-c; animation-duration: 37s; }
+  .demo-stage[data-offscreen] .aurora span { animation-play-state: paused; }
+}
+@keyframes aurora-a { to { transform: translate3d(18vw, 14vh, 0) scale(1.15); } }
+@keyframes aurora-b { to { transform: translate3d(-16vw, 18vh, 0) scale(0.9); } }
+@keyframes aurora-c { to { transform: translate3d(-12vw, -22vh, 0) scale(1.2); } }
+@media (forced-colors: active), print { .aurora { display: none; } }
+
+.dash .dash-progress { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Entrance: header, controls and KPI tiles settle in, in sequence ----------
+     fill-mode backwards: the start state covers only the delay, and once played the animation lets go,
+     so hover transforms work afterwards. Elements start at 35% opacity, never hidden. */
+  .demo-head > *,
+  .dash .scope-line,
+  .dash #summary > .view-head,
+  .dash .stats .stat { animation: dash-settle 0.75s var(--ease-out) backwards; }
+  .demo-head > :nth-child(2) { animation-delay: 60ms; }
+  .demo-head > :nth-child(3) { animation-delay: 120ms; }
+  .dash .dash-controls { animation: dash-rise 0.7s var(--ease-out) 180ms backwards; }
+  .dash .scope-line { animation-delay: 240ms; }
+  .dash #summary > .view-head { animation-delay: 290ms; }
+  .dash .stats .stat { animation-delay: 340ms; }
+  .dash .stats .stat:nth-child(2) { animation-delay: 410ms; }
+  .dash .stats .stat:nth-child(3) { animation-delay: 480ms; }
+  .dash .stats .stat:nth-child(4) { animation-delay: 550ms; }
+
+  /* ---------- View blocks ease in as they are scrolled to ----------
+     data-enter is set only by Dashboard.tsx, only on blocks below the fold at mount. */
+  .dash [data-enter="pending"] { opacity: 0; transform: translateY(22px); }
+  .dash [data-enter="in"] { transition: opacity 0.6s ease calc(var(--enter-i, 0) * 70ms), transform 0.8s var(--ease-out) calc(var(--enter-i, 0) * 70ms); }
+  .dash [data-enter="pending"]:focus-within { opacity: 1; transform: none; transition: none; }
+
+  /* ---------- KPI tiles: spotlight and tilt toward the mouse ---------- */
+  .dash .stats .stat { isolation: isolate; transition: transform 0.45s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.3s ease; }
+  .dash .stats .stat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(47 75 216 / 0.11), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .dash .stats .stat:hover {
+    border-color: rgb(47 75 216 / 0.28);
+    box-shadow: inset 0 1px 0 #fff, 0 18px 32px -18px rgb(31 47 140 / 0.5);
+  }
+  .dash .stats .stat:hover::after { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .dash .stats { perspective: 900px; }
+    .dash .stats .stat:hover {
+      transform: translateY(-3px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.18s ease-out, box-shadow 0.3s var(--ease-out), border-color 0.3s ease;
+    }
+  }
+
+  /* ---------- Scroll progress along the bottom of the sticky bar (wide screens) ---------- */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 821px) {
+      .dash { view-timeline: --dash block; }
+      .dash .dash-progress {
+        display: block;
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .dash .dash-progress span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #635bff);
+        transform-origin: left center;
+        animation: dash-progress linear both;
+        animation-timeline: --dash;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+  }
+
+  /* ---------- Hover focus: the bar under the pointer stays, its siblings step back ----------
+     Decorative: the bars are not tab stops, and their numbers are in the labels and the tables. */
+  @media (hover: hover) {
+    .dash .bar { transition: opacity 0.25s ease; }
+    .dash .bars:has(.bar-row:hover) .bar-row:not(:hover) .bar { opacity: 0.35; }
+    /* Heat cells: the one under the pointer lifts a little. */
+    .dash .heat td:hover { scale: 1.08; z-index: 1; box-shadow: 0 6px 14px -6px rgb(21 32 43 / 0.45); }
+    .dash .heat td.intended:hover { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px #fff, 0 6px 14px -6px rgb(21 32 43 / 0.45); }
+    .dash .heat td.intended.gap:hover { box-shadow: inset 0 0 0 2px #b4461a, inset 0 0 0 4px #fff, 0 6px 14px -6px rgb(21 32 43 / 0.45); }
+    .dash .view-nav a:not([aria-current]):hover { background: rgb(47 75 216 / 0.05); }
+  }
+
+  /* ---------- Region buttons give a little under a press ---------- */
+  .dash .seg-text { display: inline-block; transition: scale 0.2s var(--ease-out); }
+  .dash .segmented button:active .seg-text { scale: 0.93; }
+
+  /* ---------- Tooltip springs up from its mark ----------
+     The position keeps using transform; the entrance uses the separate scale and translate properties. */
+  .dash .tip { transform-origin: 50% 100%; animation: tip-in 0.57s var(--spring-pop) both, tip-fade 0.16s ease-out both; }
+}
+@keyframes dash-settle { from { opacity: 0.35; transform: translateY(14px); filter: blur(4px); } }
+@keyframes dash-rise { from { opacity: 0.35; transform: translateY(-10px); } }
+@keyframes dash-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tip-in { from { scale: 0.82; translate: 0 6px; } }
+@keyframes tip-fade { from { opacity: 0; } }
+
+/* The sweep across the KPI tiles (Dashboard.tsx drives it). It sits under the text. */
+.dash .stat-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, rgb(47 75 216 / 0.09) 48%, rgb(99 91 255 / 0.07) 54%, transparent 70%);
+}
+.dash .stats .stat { isolation: isolate; }
+
+@media print {
+  .dash [data-enter] { opacity: 1 !important; transform: none !important; }
+  .dash .stat-sheen, .dash .dash-progress { display: none; }
+}
+@media (forced-colors: active) {
+  .dash .stat-sheen, .dash .stats .stat::after, .dash .dash-progress { display: none; }
+}
+
+/* =====================================================================================
+   Gaps heatmap: Flat / 3D switch
+   The 3D view (components/demo/Heat3D.tsx and heat3d.css) loads only when picked. The flat table stays
+   mounted underneath, hidden; print and forced-colours modes always show the flat table instead.
+   ===================================================================================== */
+.dash #gaps { container-type: inline-size; }
+.dash .heat-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px; }
+.dash .heat-toolbar .heat-hint { margin: 0; }
+.dash .heat-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: rgb(47 75 216 / 0.07); border: 1px solid var(--glass-edge); }
+.dash .heat-mode button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 56px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dash .heat-mode button[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 12px -4px rgb(47 75 216 / 0.6); }
+.dash .heat-mode button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.85); }
+.dash .heat-mode button:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash .heat-mode button { transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
+}
+.dash .heat-wrap[data-mode="3d"] { display: none; }
+/* Holds the panel's height while the 3D chunk loads: the controls row plus the stage (heat3d.css). */
+.dash .h3d-loading { height: calc(44px + clamp(300px, 52cqi, 420px)); }
+@container (max-width: 699.98px) {
+  .dash .h3d-loading { height: calc(44px + clamp(280px, 94cqi, 380px)); }
+}
+@container (min-width: 520px) and (max-width: 699.98px) {
+  .dash .h3d-loading { height: clamp(280px, 94cqi, 380px); }
+}
+@container (min-width: 700px) {
+  .dash .h3d-loading { height: clamp(300px, 52cqi, 420px); }
+}
+.dash .heat-legend .h3d-only i.gap { background: #b4461a; }
+@media print, (forced-colors: active) {
+  .dash .heat-wrap[data-mode="3d"] { display: block; }
+  .dash .h3d, .dash .h3d-loading, .dash .heat-mode, .dash .heat-legend .h3d-only { display: none; }
+}
+@media (forced-colors: active) {
+  .dash .heat-mode button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

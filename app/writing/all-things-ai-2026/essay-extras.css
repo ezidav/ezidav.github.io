@@ -1,0 +1,31 @@
+/* Takeaways box and table of contents for the essay page. Uses the site tokens from globals.css. */
+.essay-takeaways {
+  margin: 28px 0 0;
+  padding: 20px 22px 6px;
+  background: var(--accent-tint);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+.essay-takeaways h2 { font-size: 19px; line-height: 1.3; margin: 0 0 12px; }
+.essay-takeaways ul { margin: 0 0 14px; padding-left: 22px; font-size: 17px; line-height: 1.6; }
+.essay-takeaways li { margin: 0 0 10px; }
+.essay-takeaways li::marker { color: var(--accent); }
+
+.essay-toc { margin: 24px 0 8px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 8px; }
+.essay-toc-title { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.essay-toc ol { margin: 0; padding-left: 22px; font-size: 16px; line-height: 1.5; }
+.essay-toc li { margin: 0 0 6px; }
+.essay-toc li:last-child { margin-bottom: 0; }
+.essay-toc li::marker { color: var(--muted); }
+.essay-toc a { overflow-wrap: anywhere; }
+
+.essay-body h2[id] { scroll-margin-top: 24px; }
+
+@media (max-width: 480px) {
+  .essay-takeaways { padding: 16px 16px 4px; }
+  .essay-takeaways ul { font-size: 16px; }
+  .essay-toc { padding: 16px; }
+}
+
+/* The byline dots are decorative (aria-hidden); the muted text colour keeps them above 4.5:1 anyway. */
+.essay-head .essay-meta .sep { color: var(--muted); }

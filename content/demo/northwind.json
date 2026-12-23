@@ -1,0 +1,2657 @@
+{
+ "product": "DataVerge product",
+ "synthetic": true,
+ "weeks": [
+  "2026-01-05",
+  "2026-01-12",
+  "2026-01-19",
+  "2026-01-26",
+  "2026-02-02",
+  "2026-02-09",
+  "2026-02-16",
+  "2026-02-23",
+  "2026-03-02",
+  "2026-03-09",
+  "2026-03-16",
+  "2026-03-23"
+ ],
+ "fixWeek": 8,
+ "pages": [
+  "Catalog search",
+  "Product detail",
+  "Release calendar",
+  "Version compare",
+  "Docs download",
+  "Lifecycle dates",
+  "Partner pricing",
+  "API keys",
+  "Saved lists",
+  "Admin settings"
+ ],
+ "notes": {
+  "rawRows": 40199,
+  "testAccounts": 2,
+  "testRowsRemoved": 2870,
+  "duplicatesRemoved": 1033,
+  "unmappedUsers": 35,
+  "cleanRows": 36296
+ },
+ "regionAdoption": [
+  {
+   "region": "Americas",
+   "eligible": 653,
+   "active": 391,
+   "rate": 59.9
+  },
+  {
+   "region": "EMEA",
+   "eligible": 354,
+   "active": 183,
+   "rate": 51.7
+  },
+  {
+   "region": "APAC",
+   "eligible": 193,
+   "active": 75,
+   "rate": 38.9
+  }
+ ],
+ "scopes": {
+  "All regions": {
+   "scope": "All regions",
+   "summary": {
+    "eligible": 1200,
+    "active": 649,
+    "adoption": 54.1,
+    "weeklyActive": [
+     82,
+     123,
+     166,
+     208,
+     231,
+     275,
+     170,
+     321,
+     359,
+     384,
+     386,
+     369
+    ],
+    "medianSessions": 8,
+    "searches": 9774,
+    "noResultBefore": 22.9,
+    "noResultAfter": 7.6
+   },
+   "takeaways": [
+    "54.1% of eligible people used the product at least once in the 12 weeks; Product leads at 74.3% and Finance trails at 25.0%.",
+    "Three pages carry 70.4% of all views: Catalog search, Product detail, Release calendar.",
+    "Pages built for a specific group are not reaching it: Lifecycle dates (Support, 13.9%); Saved lists (Support, 20.6%); Partner pricing (Sales, 20.3%).",
+    "Searches with no results averaged 22.9% in weeks 1 to 8 and 7.6% in weeks 9 to 12, after search synonyms shipped in week 9.",
+    "Version compare has the most frustrated clicks: 14.4 per 100 views."
+   ],
+   "who": {
+    "rows": [
+     {
+      "role": "Engineering",
+      "eligible": 420,
+      "active": 206,
+      "rate": 49
+     },
+     {
+      "role": "Product",
+      "eligible": 140,
+      "active": 104,
+      "rate": 74.3
+     },
+     {
+      "role": "Support",
+      "eligible": 260,
+      "active": 165,
+      "rate": 63.5
+     },
+     {
+      "role": "Sales",
+      "eligible": 220,
+      "active": 74,
+      "rate": 33.6
+     },
+     {
+      "role": "Marketing",
+      "eligible": 80,
+      "active": 45,
+      "rate": 56.3
+     },
+     {
+      "role": "Finance",
+      "eligible": 80,
+      "active": 20,
+      "rate": 25
+     }
+    ],
+    "unmappedActive": 35
+   },
+   "what": [
+    {
+     "page": "Catalog search",
+     "views": 9774,
+     "users": 645
+    },
+    {
+     "page": "Product detail",
+     "views": 7944,
+     "users": 647
+    },
+    {
+     "page": "Release calendar",
+     "views": 3291,
+     "users": 595
+    },
+    {
+     "page": "Docs download",
+     "views": 3255,
+     "users": 607
+    },
+    {
+     "page": "Version compare",
+     "views": 3112,
+     "users": 563
+    },
+    {
+     "page": "Lifecycle dates",
+     "views": 1157,
+     "users": 390
+    },
+    {
+     "page": "API keys",
+     "views": 666,
+     "users": 284
+    },
+    {
+     "page": "Partner pricing",
+     "views": 290,
+     "users": 161
+    },
+    {
+     "page": "Admin settings",
+     "views": 203,
+     "users": 147
+    },
+    {
+     "page": "Saved lists",
+     "views": 133,
+     "users": 113
+    }
+   ],
+   "concentration": [
+    {
+     "page": "Catalog search",
+     "share": 32.8,
+     "cumulative": 32.8
+    },
+    {
+     "page": "Product detail",
+     "share": 26.6,
+     "cumulative": 59.4
+    },
+    {
+     "page": "Release calendar",
+     "share": 11,
+     "cumulative": 70.4
+    },
+    {
+     "page": "Docs download",
+     "share": 10.9,
+     "cumulative": 81.4
+    },
+    {
+     "page": "Version compare",
+     "share": 10.4,
+     "cumulative": 91.8
+    },
+    {
+     "page": "Lifecycle dates",
+     "share": 3.9,
+     "cumulative": 95.7
+    },
+    {
+     "page": "API keys",
+     "share": 2.2,
+     "cumulative": 97.9
+    },
+    {
+     "page": "Partner pricing",
+     "share": 1,
+     "cumulative": 98.9
+    },
+    {
+     "page": "Admin settings",
+     "share": 0.7,
+     "cumulative": 99.6
+    },
+    {
+     "page": "Saved lists",
+     "share": 0.4,
+     "cumulative": 100
+    }
+   ],
+   "gaps": [
+    {
+     "role": "Engineering",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 99,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 99.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 96.1,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 96.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 97.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 66.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 13.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 87.4,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 12.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 22.3,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Product",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 97.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 91.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 94.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 44.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 44.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 29.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 63.5,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Support",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 99.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 99.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 89.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 96.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 97,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 13.9,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 13.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 23.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 20.6,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Admin settings",
+       "reach": 11.5,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Sales",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 77,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 55.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 89.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 87.8,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 20.3,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "API keys",
+       "reach": 2.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 16.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 6.8,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Marketing",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 97.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 55.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 84.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 66.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 51.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 2.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 6.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 4.4,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Finance",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 75,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 40,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 75,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 85,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 5,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    }
+   ],
+   "friction": {
+    "funnel": [
+     {
+      "stage": "Searches",
+      "value": 9774
+     },
+     {
+      "stage": "Returned results",
+      "value": 8226
+     },
+     {
+      "stage": "Result clicked",
+      "value": 5547
+     }
+    ],
+    "noResultByWeek": [
+     19.3,
+     25.2,
+     22.3,
+     24.6,
+     22.9,
+     24.9,
+     22.4,
+     21.9,
+     7.1,
+     7.4,
+     7.6,
+     8.1
+    ],
+    "topMisses": [
+     {
+      "query": "EOL dates",
+      "count": 390
+     },
+     {
+      "query": "end of life",
+      "count": 299
+     },
+     {
+      "query": "price sheet",
+      "count": 253
+     },
+     {
+      "query": "sku lookup",
+      "count": 222
+     },
+     {
+      "query": "roadmap",
+      "count": 157
+     }
+    ],
+    "struggle": [
+     {
+      "page": "Version compare",
+      "perHundred": 14.4,
+      "views": 3112
+     },
+     {
+      "page": "Release calendar",
+      "perHundred": 10.3,
+      "views": 3291
+     },
+     {
+      "page": "Partner pricing",
+      "perHundred": 2.1,
+      "views": 290
+     },
+     {
+      "page": "Lifecycle dates",
+      "perHundred": 1.4,
+      "views": 1157
+     },
+     {
+      "page": "Docs download",
+      "perHundred": 1.1,
+      "views": 3255
+     }
+    ]
+   }
+  },
+  "Americas": {
+   "scope": "Americas",
+   "summary": {
+    "eligible": 653,
+    "active": 391,
+    "adoption": 59.9,
+    "weeklyActive": [
+     55,
+     78,
+     109,
+     122,
+     142,
+     171,
+     108,
+     199,
+     222,
+     234,
+     237,
+     228
+    ],
+    "medianSessions": 8,
+    "searches": 6056,
+    "noResultBefore": 21.7,
+    "noResultAfter": 8
+   },
+   "takeaways": [
+    "59.9% of eligible people used the product at least once in the 12 weeks; Product leads at 78.8% and Finance trails at 29.3%.",
+    "Three pages carry 70.2% of all views: Catalog search, Product detail, Docs download.",
+    "Pages built for a specific group are not reaching it: Lifecycle dates (Support, 13.0%); Saved lists (Support, 17.0%); Partner pricing (Sales, 24.4%).",
+    "Searches with no results averaged 21.7% in weeks 1 to 8 and 8.0% in weeks 9 to 12, after search synonyms shipped in week 9.",
+    "Version compare has the most frustrated clicks: 14.6 per 100 views."
+   ],
+   "who": {
+    "rows": [
+     {
+      "role": "Engineering",
+      "eligible": 231,
+      "active": 131,
+      "rate": 56.7
+     },
+     {
+      "role": "Product",
+      "eligible": 80,
+      "active": 63,
+      "rate": 78.8
+     },
+     {
+      "role": "Support",
+      "eligible": 142,
+      "active": 100,
+      "rate": 70.4
+     },
+     {
+      "role": "Sales",
+      "eligible": 120,
+      "active": 41,
+      "rate": 34.2
+     },
+     {
+      "role": "Marketing",
+      "eligible": 39,
+      "active": 23,
+      "rate": 59
+     },
+     {
+      "role": "Finance",
+      "eligible": 41,
+      "active": 12,
+      "rate": 29.3
+     }
+    ],
+    "unmappedActive": 21
+   },
+   "what": [
+    {
+     "page": "Catalog search",
+     "views": 6056,
+     "users": 391
+    },
+    {
+     "page": "Product detail",
+     "views": 4868,
+     "users": 391
+    },
+    {
+     "page": "Docs download",
+     "views": 2056,
+     "users": 375
+    },
+    {
+     "page": "Release calendar",
+     "views": 2042,
+     "users": 363
+    },
+    {
+     "page": "Version compare",
+     "views": 1973,
+     "users": 347
+    },
+    {
+     "page": "Lifecycle dates",
+     "views": 704,
+     "users": 233
+    },
+    {
+     "page": "API keys",
+     "views": 437,
+     "users": 181
+    },
+    {
+     "page": "Partner pricing",
+     "views": 151,
+     "users": 98
+    },
+    {
+     "page": "Admin settings",
+     "views": 128,
+     "users": 94
+    },
+    {
+     "page": "Saved lists",
+     "views": 83,
+     "users": 70
+    }
+   ],
+   "concentration": [
+    {
+     "page": "Catalog search",
+     "share": 32.7,
+     "cumulative": 32.7
+    },
+    {
+     "page": "Product detail",
+     "share": 26.3,
+     "cumulative": 59.1
+    },
+    {
+     "page": "Docs download",
+     "share": 11.1,
+     "cumulative": 70.2
+    },
+    {
+     "page": "Release calendar",
+     "share": 11,
+     "cumulative": 81.2
+    },
+    {
+     "page": "Version compare",
+     "share": 10.7,
+     "cumulative": 91.9
+    },
+    {
+     "page": "Lifecycle dates",
+     "share": 3.8,
+     "cumulative": 95.7
+    },
+    {
+     "page": "API keys",
+     "share": 2.4,
+     "cumulative": 98
+    },
+    {
+     "page": "Partner pricing",
+     "share": 0.8,
+     "cumulative": 98.9
+    },
+    {
+     "page": "Admin settings",
+     "share": 0.7,
+     "cumulative": 99.6
+    },
+    {
+     "page": "Saved lists",
+     "share": 0.4,
+     "cumulative": 100
+    }
+   ],
+   "gaps": [
+    {
+     "role": "Engineering",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 96.2,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 96.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 97.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 67.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 16,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 90.1,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 15.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 22.9,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Product",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 96.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 95.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 93.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 46,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 44.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 33.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 65.1,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Support",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 89,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 98,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 99,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 13,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 10,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 23,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 17,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Admin settings",
+       "reach": 14,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Sales",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 85.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 61,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 97.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 85.4,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 24.4,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "API keys",
+       "reach": 2.4,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 12.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 7.3,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Marketing",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 60.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 87,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 69.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 52.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 13,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Finance",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 66.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 41.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 66.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 8.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 8.3,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    }
+   ],
+   "friction": {
+    "funnel": [
+     {
+      "stage": "Searches",
+      "value": 6056
+     },
+     {
+      "stage": "Returned results",
+      "value": 5143
+     },
+     {
+      "stage": "Result clicked",
+      "value": 3494
+     }
+    ],
+    "noResultByWeek": [
+     19,
+     26.2,
+     21.5,
+     22.9,
+     22.3,
+     24.7,
+     17.8,
+     19.3,
+     6.3,
+     8,
+     8.1,
+     9.4
+    ],
+    "topMisses": [
+     {
+      "query": "EOL dates",
+      "count": 232
+     },
+     {
+      "query": "end of life",
+      "count": 179
+     },
+     {
+      "query": "price sheet",
+      "count": 142
+     },
+     {
+      "query": "sku lookup",
+      "count": 127
+     },
+     {
+      "query": "roadmap",
+      "count": 98
+     }
+    ],
+    "struggle": [
+     {
+      "page": "Version compare",
+      "perHundred": 14.6,
+      "views": 1973
+     },
+     {
+      "page": "Release calendar",
+      "perHundred": 10.7,
+      "views": 2042
+     },
+     {
+      "page": "Lifecycle dates",
+      "perHundred": 2,
+      "views": 704
+     },
+     {
+      "page": "Partner pricing",
+      "perHundred": 2,
+      "views": 151
+     },
+     {
+      "page": "Docs download",
+      "perHundred": 1.1,
+      "views": 2056
+     }
+    ]
+   }
+  },
+  "EMEA": {
+   "scope": "EMEA",
+   "summary": {
+    "eligible": 354,
+    "active": 183,
+    "adoption": 51.7,
+    "weeklyActive": [
+     20,
+     30,
+     42,
+     65,
+     64,
+     75,
+     44,
+     85,
+     101,
+     107,
+     110,
+     94
+    ],
+    "medianSessions": 7,
+    "searches": 2752,
+    "noResultBefore": 22.6,
+    "noResultAfter": 6
+   },
+   "takeaways": [
+    "51.7% of eligible people used the product at least once in the 12 weeks; Product leads at 78.1% and Finance trails at 22.2%.",
+    "Three pages carry 71.3% of all views: Catalog search, Product detail, Release calendar.",
+    "Pages built for a specific group are not reaching it: Lifecycle dates (Support, 16.7%); Saved lists (Support, 22.9%); Partner pricing (Sales, 17.9%).",
+    "Searches with no results averaged 22.6% in weeks 1 to 8 and 6.0% in weeks 9 to 12, after search synonyms shipped in week 9.",
+    "Version compare has the most frustrated clicks: 14.5 per 100 views."
+   ],
+   "who": {
+    "rows": [
+     {
+      "role": "Engineering",
+      "eligible": 107,
+      "active": 49,
+      "rate": 45.8
+     },
+     {
+      "role": "Product",
+      "eligible": 32,
+      "active": 25,
+      "rate": 78.1
+     },
+     {
+      "role": "Support",
+      "eligible": 86,
+      "active": 48,
+      "rate": 55.8
+     },
+     {
+      "role": "Sales",
+      "eligible": 72,
+      "active": 28,
+      "rate": 38.9
+     },
+     {
+      "role": "Marketing",
+      "eligible": 30,
+      "active": 16,
+      "rate": 53.3
+     },
+     {
+      "role": "Finance",
+      "eligible": 27,
+      "active": 6,
+      "rate": 22.2
+     }
+    ],
+    "unmappedActive": 11
+   },
+   "what": [
+    {
+     "page": "Catalog search",
+     "views": 2752,
+     "users": 180
+    },
+    {
+     "page": "Product detail",
+     "views": 2272,
+     "users": 181
+    },
+    {
+     "page": "Release calendar",
+     "views": 891,
+     "users": 163
+    },
+    {
+     "page": "Docs download",
+     "views": 877,
+     "users": 164
+    },
+    {
+     "page": "Version compare",
+     "views": 813,
+     "users": 150
+    },
+    {
+     "page": "Lifecycle dates",
+     "views": 344,
+     "users": 113
+    },
+    {
+     "page": "API keys",
+     "views": 164,
+     "users": 69
+    },
+    {
+     "page": "Partner pricing",
+     "views": 100,
+     "users": 45
+    },
+    {
+     "page": "Admin settings",
+     "views": 49,
+     "users": 39
+    },
+    {
+     "page": "Saved lists",
+     "views": 36,
+     "users": 33
+    }
+   ],
+   "concentration": [
+    {
+     "page": "Catalog search",
+     "share": 33.2,
+     "cumulative": 33.2
+    },
+    {
+     "page": "Product detail",
+     "share": 27.4,
+     "cumulative": 60.5
+    },
+    {
+     "page": "Release calendar",
+     "share": 10.7,
+     "cumulative": 71.3
+    },
+    {
+     "page": "Docs download",
+     "share": 10.6,
+     "cumulative": 81.9
+    },
+    {
+     "page": "Version compare",
+     "share": 9.8,
+     "cumulative": 91.6
+    },
+    {
+     "page": "Lifecycle dates",
+     "share": 4.1,
+     "cumulative": 95.8
+    },
+    {
+     "page": "API keys",
+     "share": 2,
+     "cumulative": 97.8
+    },
+    {
+     "page": "Partner pricing",
+     "share": 1.2,
+     "cumulative": 99
+    },
+    {
+     "page": "Admin settings",
+     "share": 0.6,
+     "cumulative": 99.6
+    },
+    {
+     "page": "Saved lists",
+     "share": 0.4,
+     "cumulative": 100
+    }
+   ],
+   "gaps": [
+    {
+     "role": "Engineering",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 95.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 98,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 95.9,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 95.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 93.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 61.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 8.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 83.7,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 8.2,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 22.4,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Product",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 92,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 44,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 40,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 32,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 68,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Support",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 97.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 97.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 87.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 93.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 91.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 16.7,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 16.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 25,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 22.9,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Admin settings",
+       "reach": 10.4,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Sales",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 67.9,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 78.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 96.4,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 17.9,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "API keys",
+       "reach": 3.6,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 25,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 7.1,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Marketing",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 81.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 68.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 56.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 6.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 12.5,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Finance",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 16.7,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    }
+   ],
+   "friction": {
+    "funnel": [
+     {
+      "stage": "Searches",
+      "value": 2752
+     },
+     {
+      "stage": "Returned results",
+      "value": 2324
+     },
+     {
+      "stage": "Result clicked",
+      "value": 1556
+     }
+    ],
+    "noResultByWeek": [
+     20,
+     18.5,
+     21.3,
+     22.8,
+     22,
+     24.1,
+     26.4,
+     25.4,
+     7.8,
+     5.8,
+     6.5,
+     4
+    ],
+    "topMisses": [
+     {
+      "query": "EOL dates",
+      "count": 105
+     },
+     {
+      "query": "end of life",
+      "count": 89
+     },
+     {
+      "query": "price sheet",
+      "count": 74
+     },
+     {
+      "query": "sku lookup",
+      "count": 66
+     },
+     {
+      "query": "roadmap",
+      "count": 37
+     }
+    ],
+    "struggle": [
+     {
+      "page": "Version compare",
+      "perHundred": 14.5,
+      "views": 813
+     },
+     {
+      "page": "Release calendar",
+      "perHundred": 10.1,
+      "views": 891
+     },
+     {
+      "page": "Partner pricing",
+      "perHundred": 2,
+      "views": 100
+     },
+     {
+      "page": "API keys",
+      "perHundred": 1.2,
+      "views": 164
+     },
+     {
+      "page": "Product detail",
+      "perHundred": 0.9,
+      "views": 2272
+     }
+    ]
+   }
+  },
+  "APAC": {
+   "scope": "APAC",
+   "summary": {
+    "eligible": 193,
+    "active": 75,
+    "adoption": 38.9,
+    "weeklyActive": [
+     7,
+     15,
+     15,
+     21,
+     25,
+     29,
+     18,
+     37,
+     36,
+     43,
+     39,
+     47
+    ],
+    "medianSessions": 7,
+    "searches": 966,
+    "noResultBefore": 30.8,
+    "noResultAfter": 9
+   },
+   "takeaways": [
+    "38.9% of eligible people used the product at least once in the 12 weeks; Product leads at 57.1% and Finance trails at 16.7%.",
+    "Three pages carry 70.3% of all views: Catalog search, Product detail, Release calendar.",
+    "Pages built for a specific group are not reaching it: Lifecycle dates (Support, 11.8%); Partner pricing (Sales, 0.0%).",
+    "Searches with no results averaged 30.8% in weeks 1 to 8 and 9.0% in weeks 9 to 12, after search synonyms shipped in week 9.",
+    "Version compare has the most frustrated clicks: 12.9 per 100 views."
+   ],
+   "who": {
+    "rows": [
+     {
+      "role": "Engineering",
+      "eligible": 82,
+      "active": 26,
+      "rate": 31.7
+     },
+     {
+      "role": "Product",
+      "eligible": 28,
+      "active": 16,
+      "rate": 57.1
+     },
+     {
+      "role": "Support",
+      "eligible": 32,
+      "active": 17,
+      "rate": 53.1
+     },
+     {
+      "role": "Sales",
+      "eligible": 28,
+      "active": 5,
+      "rate": 17.9
+     },
+     {
+      "role": "Marketing",
+      "eligible": 11,
+      "active": 6,
+      "rate": 54.5
+     },
+     {
+      "role": "Finance",
+      "eligible": 12,
+      "active": 2,
+      "rate": 16.7
+     }
+    ],
+    "unmappedActive": 3
+   },
+   "what": [
+    {
+     "page": "Catalog search",
+     "views": 966,
+     "users": 74
+    },
+    {
+     "page": "Product detail",
+     "views": 804,
+     "users": 75
+    },
+    {
+     "page": "Release calendar",
+     "views": 358,
+     "users": 69
+    },
+    {
+     "page": "Version compare",
+     "views": 326,
+     "users": 66
+    },
+    {
+     "page": "Docs download",
+     "views": 322,
+     "users": 68
+    },
+    {
+     "page": "Lifecycle dates",
+     "views": 109,
+     "users": 44
+    },
+    {
+     "page": "API keys",
+     "views": 65,
+     "users": 34
+    },
+    {
+     "page": "Partner pricing",
+     "views": 39,
+     "users": 18
+    },
+    {
+     "page": "Admin settings",
+     "views": 26,
+     "users": 14
+    },
+    {
+     "page": "Saved lists",
+     "views": 14,
+     "users": 10
+    }
+   ],
+   "concentration": [
+    {
+     "page": "Catalog search",
+     "share": 31.9,
+     "cumulative": 31.9
+    },
+    {
+     "page": "Product detail",
+     "share": 26.5,
+     "cumulative": 58.4
+    },
+    {
+     "page": "Release calendar",
+     "share": 11.8,
+     "cumulative": 70.3
+    },
+    {
+     "page": "Version compare",
+     "share": 10.8,
+     "cumulative": 81
+    },
+    {
+     "page": "Docs download",
+     "share": 10.6,
+     "cumulative": 91.6
+    },
+    {
+     "page": "Lifecycle dates",
+     "share": 3.6,
+     "cumulative": 95.2
+    },
+    {
+     "page": "API keys",
+     "share": 2.1,
+     "cumulative": 97.4
+    },
+    {
+     "page": "Partner pricing",
+     "share": 1.3,
+     "cumulative": 98.7
+    },
+    {
+     "page": "Admin settings",
+     "share": 0.9,
+     "cumulative": 99.5
+    },
+    {
+     "page": "Saved lists",
+     "share": 0.5,
+     "cumulative": 100
+    }
+   ],
+   "gaps": [
+    {
+     "role": "Engineering",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 96.2,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 73.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 11.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 80.8,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 3.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 19.2,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Product",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 93.8,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 75,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 87.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 37.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 12.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Support",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 94.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 94.1,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 11.8,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 23.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 23.5,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 35.3,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Sales",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 60,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 40,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 80,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 60,
+       "intended": true,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 0,
+       "intended": true,
+       "gap": true
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Marketing",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 83.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 50,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 33.3,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    },
+    {
+     "role": "Finance",
+     "cells": [
+      {
+       "page": "Catalog search",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Product detail",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Release calendar",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Version compare",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Docs download",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Lifecycle dates",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Partner pricing",
+       "reach": 100,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "API keys",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Saved lists",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      },
+      {
+       "page": "Admin settings",
+       "reach": 0,
+       "intended": false,
+       "gap": false
+      }
+     ]
+    }
+   ],
+   "friction": {
+    "funnel": [
+     {
+      "stage": "Searches",
+      "value": 966
+     },
+     {
+      "stage": "Returned results",
+      "value": 759
+     },
+     {
+      "stage": "Result clicked",
+      "value": 497
+     }
+    ],
+    "noResultByWeek": [
+     20,
+     31.3,
+     30.2,
+     39.7,
+     28.9,
+     29.9,
+     37.7,
+     28.9,
+     10.2,
+     8,
+     8,
+     9.6
+    ],
+    "topMisses": [
+     {
+      "query": "EOL dates",
+      "count": 53
+     },
+     {
+      "query": "price sheet",
+      "count": 37
+     },
+     {
+      "query": "end of life",
+      "count": 31
+     },
+     {
+      "query": "sku lookup",
+      "count": 29
+     },
+     {
+      "query": "beta builds",
+      "count": 22
+     }
+    ],
+    "struggle": [
+     {
+      "page": "Version compare",
+      "perHundred": 12.9,
+      "views": 326
+     },
+     {
+      "page": "Release calendar",
+      "perHundred": 8.7,
+      "views": 358
+     },
+     {
+      "page": "Partner pricing",
+      "perHundred": 2.6,
+      "views": 39
+     },
+     {
+      "page": "Docs download",
+      "perHundred": 2.2,
+      "views": 322
+     },
+     {
+      "page": "Product detail",
+      "perHundred": 1.5,
+      "views": 804
+     }
+    ]
+   }
+  }
+ }
+}
