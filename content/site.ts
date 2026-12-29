@@ -40,6 +40,7 @@ export const now = {
     "Tracing data quality issues in the metrics leadership uses",
   ],
   alsoNow: [
+    { label: "Volunteering", text: "Griot & Grits, an open source oral history site", href: "/work/griot-and-grits/" },
     { label: "Writing", text: "Notes from All Things AI 2026", href: "/writing/all-things-ai-2026/" },
   ],
 };
@@ -89,8 +90,8 @@ export const projects: Project[] = [
     question: "How does a volunteer project keep a public site reviewed and current?",
     result: "Live at griotandgrits.org. Changes come in as pull requests, and merges deploy on their own.",
     title: "Griot & Grits",
-    kind: "Open source · 2025 to 2026",
-    oneLiner: "Public website for an AI-driven oral history project. Co-built the public version, then reviewed and merged contributions.",
+    kind: "Open source · 2025 to present",
+    oneLiner: "Public website for an AI-driven oral history project. Co-built the public version, reviewed contributions, and still volunteer on the project.",
     tags: ["Next.js", "TypeScript", "Fly.io"],
     checks: [
       "Live and public at griotandgrits.org",
@@ -160,14 +161,14 @@ export const timeline: Role[] = [
   {
     title: "Griot & Grits",
     org: "Open source",
-    dates: "2025 to 2026",
+    dates: "2025 to present",
     start: 2025,
-    end: 2026,
+    end: null,
     kind: "Project",
     tracks: ["Web & open source"],
     href: "/work/griot-and-grits/",
     bullets: [
-      "Co-built the public version of the project's Next.js website with a teammate and the project lead, then reviewed and merged contributions.",
+      "Co-built the public version of the project's Next.js website with a teammate and the project lead, then reviewed and merged contributions. Still active as a volunteer.",
     ],
   },
   {

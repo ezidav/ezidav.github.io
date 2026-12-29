@@ -8,7 +8,7 @@ export default function GriotAndGrits() {
   return (
     <CaseStudy
       slug="griot-and-grits"
-      eyebrow="Open source · 2025 to 2026"
+      eyebrow="Open source · 2025 to present"
       title="Griot & Grits"
       lede={
         <>
@@ -17,7 +17,7 @@ export default function GriotAndGrits() {
         </>
       }
       facts={[
-        { term: "My role", detail: "Co-builder and reviewer" },
+        { term: "My role", detail: "Co-builder, reviewer and active volunteer" },
         { term: "Stack", detail: "Next.js, TypeScript" },
         { term: "Hosting", detail: "Fly.io, deployed by GitHub Actions" },
         { term: "Live", detail: <a href="https://griotandgrits.org">griotandgrits.org</a> },
@@ -62,7 +62,7 @@ export default function GriotAndGrits() {
           body: (
             <p>
               In January and February 2026 I reviewed and merged three pull requests from other contributors, including the
-              move of the site&apos;s images to a content delivery network and a guide for contributing videos.
+              move of the site&apos;s images to a content delivery network and a guide for contributing videos. I&apos;m still active in the project as a volunteer.
             </p>
           ),
         },
