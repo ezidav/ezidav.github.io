@@ -19,8 +19,9 @@ export default function Home() {
         <div className="hero-text">
           <h1 id="hero-title">{site.headline}</h1>
           <p className="role">
-            {site.role} · {site.location}
+            <strong>{site.role}</strong> <span className="role-place">{site.location}</span>
           </p>
+          <p className="focus">{site.focus}</p>
           <div className="btns">
             {hasResume && (
               <a className="btn primary" href={resumeHref}>
@@ -63,7 +64,7 @@ export default function Home() {
             Full experience
           </Link>
         </div>
-        <ExperienceTimeline today={today} />
+        <ExperienceTimeline defaultOpen="current-role" today={today} />
       </section>
 
       <section id="capabilities" className="block" aria-labelledby="cap-title">

@@ -15,6 +15,8 @@ type Props = {
   title: string;
   lede: ReactNode;
   facts: { term: string; detail: ReactNode }[];
+  /** Two or three short points shown before the picture, for readers who stop there. */
+  brief?: { term: string; detail: ReactNode }[];
   media?: ReactNode;
   problem?: ReactNode;
   built?: ReactNode;
@@ -30,7 +32,7 @@ function SmartLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 export default function CaseStudy(props: Props) {
-  const { slug, eyebrow, title, lede, facts, media, problem, built, extra = [], checked, improve, links, linksNote } =
+  const { slug, eyebrow, title, lede, facts, brief, media, problem, built, extra = [], checked, improve, links, linksNote } =
     props;
   const i = projects.findIndex((p) => p.slug === slug);
   const next = projects[(i + 1) % projects.length];
@@ -50,6 +52,20 @@ export default function CaseStudy(props: Props) {
           ))}
         </dl>
       </header>
+
+      {brief && (
+        <section className="brief" aria-labelledby="cs-brief">
+          <h2 id="cs-brief">In brief</h2>
+          <dl>
+            {brief.map((b) => (
+              <div key={b.term}>
+                <dt>{b.term}</dt>
+                <dd>{b.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {media}
 

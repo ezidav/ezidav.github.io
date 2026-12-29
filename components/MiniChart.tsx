@@ -1,10 +1,10 @@
-// Small bar chart for a project card. Server-rendered SVG, no JavaScript.
+// Bar chart in the picture slot of a project card. Server-rendered SVG, no JavaScript.
 // Bars grow in with CSS on load; reduced-motion users get them at full height.
 type Props = { label: string; values: number[]; markAt: number; unit: string };
 
 export default function MiniChart({ label, values, markAt, unit }: Props) {
   const W = 240;
-  const H = 64;
+  const H = 104;
   const gap = 4;
   const bw = (W - gap * (values.length - 1)) / values.length;
   const max = Math.max(...values);
@@ -15,6 +15,7 @@ export default function MiniChart({ label, values, markAt, unit }: Props) {
 
   return (
     <figure className="mini-chart">
+      <figcaption>{label}</figcaption>
       <svg viewBox={`0 0 ${W} ${H + 14}`} role="img" aria-label={summary}>
         {values.map((v, i) => {
           const h = Math.max(2, (v / max) * H);
@@ -36,7 +37,6 @@ export default function MiniChart({ label, values, markAt, unit }: Props) {
           fix shipped
         </text>
       </svg>
-      <figcaption>{label}</figcaption>
     </figure>
   );
 }

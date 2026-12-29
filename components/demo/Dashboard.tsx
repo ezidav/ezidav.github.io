@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import dynamic from "next/dynamic";
 import { MotionConfig, animate, motion, stagger } from "motion/react";
 import type data from "@/content/demo/northwind.json";
-import { BarList, LineChart, RAMP_STEPS, Sparkline, StackedColumns, StatTile, TableView, fmt, inkFor, pct, pctOf, rampFor, useOverflows, useReveal } from "./charts";
+import { BarList, JUMPED, LineChart, RAMP_STEPS, Sparkline, StackedColumns, StatTile, TableView, fmt, inkFor, pct, pctOf, rampFor, useOverflows, useReveal } from "./charts";
 
 const PILL = { type: "spring", bounce: 0.24, visualDuration: 0.38 } as const;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -107,43 +107,26 @@ export default function Dashboard({ data }: { data: Data }) {
     return () => c.stop();
   }, []);
 
-  // Blocks of each view ease in as they are scrolled to. Only a block that starts entirely below the
-  // viewport at mount is ever marked pending; one in view, or above it (a deep link),
-  // is left as rendered. The observer reveals a block the moment any part of it enters the viewport,
-  // keyboard focus inside a pending block shows it at once (CSS :focus-within), and unmounting reveals all.
+  // Blocks of each view ease in as they are scrolled to. They stay visible while they wait off screen:
+  // data-enter is only set as a block's top edge enters the viewport, and the entrance (demo-fixes.css)
+  // starts from a faded state, never from nothing. Blocks on screen at mount, or jumped to, do not move.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || reduced() || typeof IntersectionObserver === "undefined") return;
     const blocks = [...root.querySelectorAll<HTMLElement>(".view > :not(.two-col), .view > .two-col > *")];
-    const pending = blocks.filter((b) => b.getBoundingClientRect().top >= window.innerHeight);
-    if (!pending.length) return;
-    let raf = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const ins = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-        if (!ins.length) return;
-        // A fast scroll or a jump can carry a short block from below the viewport to above it between two
-        // observer checks, so it never reports as intersecting. Reveal any pending block already passed.
-        for (const b of pending) if (b.dataset.enter === "pending" && !ins.includes(b) && b.getBoundingClientRect().bottom < 0) ins.push(b);
-        ins.forEach((el, i) => {
-          io.unobserve(el);
-          el.style.setProperty("--enter-i", String(i));
-        });
-        raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => ins.forEach((el) => (el.dataset.enter = "in")))));
-      },
-      // A pending block is drawn 22px low (demo-fixes.css); the extra bottom margin counts its untransformed
-      // box, so it is revealed as soon as any of it would be on screen.
-      { rootMargin: "0px 0px 24px 0px" },
-    );
-    pending.forEach((b) => {
-      b.dataset.enter = "pending";
-      io.observe(b);
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        io.unobserve(el);
+        if (e.boundingClientRect.top < window.innerHeight * JUMPED) continue;
+        el.style.setProperty("--enter-i", String(n++));
+        el.dataset.enter = "in";
+      }
     });
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-      pending.forEach((b) => (b.dataset.enter = "in"));
-    };
+    blocks.filter((b) => b.getBoundingClientRect().top >= window.innerHeight).forEach((b) => io.observe(b));
+    return () => io.disconnect();
   }, []);
 
   // The aurora behind the dashboard (a CSS loop) pauses while the stage is off screen.
