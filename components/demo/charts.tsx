@@ -9,50 +9,63 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
 
-// Motion is a progressive enhancement. The server renders every final value; nothing below hides
-// content until after mount, and nothing moves when the reader asks for reduced motion.
+// Motion is a progressive enhancement. The server renders every final value, content waiting off screen
+// stays visible, and nothing moves when the reader asks for reduced motion.
 const EASE = [0.22, 1, 0.36, 1] as const;
+/** A block first seen higher than this share of the viewport was jumped to, not scrolled to: no entrance. */
+export const JUMPED = 0.7;
 const prefersReduced = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const vars = (v: Record<string, number>) => Object.fromEntries(Object.entries(v).map(([k, n]) => [`--${k}`, n])) as CSSProperties;
 
 /**
- * Animates a chart in the first time it is scrolled to. Only a chart that starts below the fold is ever
- * hidden: it is marked "pending" (hidden by CSS while it is off screen) and animates when it enters the
- * viewport. A chart already on screen, or above it, at mount is left exactly as rendered, so nothing that
- * a reader can see ever disappears and comes back. CSS keys the motion off data-reveal, so without JS,
- * or under reduced motion, the attribute is never set.
+ * Animates a chart in the first time it is scrolled to. A chart waiting below the fold stays fully drawn, so
+ * a full-page capture, a slow device or a missed observer never shows an empty panel. As its top edge comes
+ * into view it is set back to its start state ("pending") and plays from there: once a slice of it is on
+ * screen, or after a short wait if the reader stops scrolling. A chart already on screen at mount, or one
+ * jumped to, is left as rendered. CSS keys the motion off data-reveal, so without JS, or under reduced
+ * motion, the attribute is never set.
  */
 export function useReveal<T extends Element>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const el = ref.current as (T & { dataset: DOMStringMap }) | null;
     if (!el || prefersReduced() || typeof IntersectionObserver === "undefined") return;
-    // Same line the observer uses below: anything whose top is above 92% of the viewport counts as seen.
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
-    el.dataset.reveal = "pending";
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
     let raf = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        // Two frames: the pending state must paint once before the transition to "in" can run.
-        raf = requestAnimationFrame(
-          () =>
-            (raf = requestAnimationFrame(() => {
-              el.dataset.reveal = "in";
-              // Once the entrance has played, "done" drops its transitions, so a later data change can
-              // animate the same marks without a delayed CSS transition fighting it.
-              timer = window.setTimeout(() => (el.dataset.reveal = "done"), 1800);
-            })),
-        );
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
+    let wait = 0;
     let timer = 0;
-    io.observe(el);
+    let playIo: IntersectionObserver | undefined;
+    const play = () => {
+      playIo?.disconnect();
+      clearTimeout(wait);
+      // Two frames: the start state must paint once before the transition to "in" can run.
+      raf = requestAnimationFrame(
+        () =>
+          (raf = requestAnimationFrame(() => {
+            el.dataset.reveal = "in";
+            // Once the entrance has played, "done" drops its transitions, so a later data change can
+            // animate the same marks without a delayed CSS transition fighting it.
+            timer = window.setTimeout(() => (el.dataset.reveal = "done"), 1800);
+          })),
+      );
+    };
+    const enterIo = new IntersectionObserver((entries) => {
+      const e = entries.find((x) => x.isIntersecting);
+      if (!e) return;
+      enterIo.disconnect();
+      // Jumped to (a view link, End key): it is already in plain sight, so it is not taken away.
+      if (e.boundingClientRect.top < window.innerHeight * JUMPED) return;
+      el.dataset.reveal = "pending";
+      playIo = new IntersectionObserver((es) => es.some((x) => x.isIntersecting) && play(), { rootMargin: "0px 0px -10% 0px" });
+      playIo.observe(el);
+      wait = window.setTimeout(play, 500);
+    });
+    enterIo.observe(el);
     return () => {
-      io.disconnect();
+      enterIo.disconnect();
+      playIo?.disconnect();
       cancelAnimationFrame(raf);
+      clearTimeout(wait);
       clearTimeout(timer);
       el.dataset.reveal = "done";
     };

@@ -7,13 +7,16 @@ import { type Role, type Track, timeline, tracks } from "@/content/site";
 
 // Experience as a year timeline (top) and a list of roles and projects (below).
 // The list is the real content: every row title and date is in the HTML. Details open on request
-// (all open by default on the Experience page). The bars are a visual summary for sighted users,
+// (all open by default on the Experience page, the current job on the home page). The bars are a visual summary for sighted users,
 // so they are hidden from screen readers.
 // Filters and "Expand all" only change what the visitor asked for; nothing waits on scroll.
 
 const FIRST = 2022;
 
 const idFor = (r: Role) => `role-${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+const initiallyOpen = (which: boolean | "current-role") =>
+  which === "current-role" ? timeline.filter((r) => r.kind === "Role" && r.end === null) : which ? timeline : [];
 
 export default function ExperienceTimeline({
   today,
@@ -22,7 +25,8 @@ export default function ExperienceTimeline({
 }: {
   /** Fractional year, computed once at build time by the page so server and browser agree. */
   today: number;
-  defaultOpen?: boolean;
+  /** true opens every row; "current-role" opens only the job held now. */
+  defaultOpen?: boolean | "current-role";
   headingLevel?: 2 | 3;
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
@@ -33,7 +37,7 @@ export default function ExperienceTimeline({
     return { left: ((r.start - FIRST) / span) * 100, width: ((to - r.start) / span) * 100 };
   };
   const [filter, setFilter] = useState<Track | "All">("All");
-  const [open, setOpen] = useState<Set<string>>(() => new Set(defaultOpen ? timeline.map(idFor) : []));
+  const [open, setOpen] = useState<Set<string>>(() => new Set(initiallyOpen(defaultOpen).map(idFor)));
 
   // Announce "Showing all" only after the reader has used a filter, not on first load.
   const [filtered, setFiltered] = useState(false);

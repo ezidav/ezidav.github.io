@@ -283,7 +283,7 @@
      (useBarMorph in charts.tsx); their width itself never transitions. */
   .dash .heat td { transition: background-color 0.45s ease, color 0.45s ease, scale 0.25s var(--ease-out), box-shadow 0.25s ease; }
 
-  /* Reveal on scroll. data-reveal is only ever set by script after mount (see useReveal). */
+  /* Reveal on scroll. data-reveal is only set as a chart comes into view (see useReveal). */
   .dash [data-reveal] .bar { transform-origin: left center; }
   .dash [data-reveal="in"] .bar { transition: transform 0.97s var(--spring-soft) calc(var(--i, 0) * 65ms); }
   .dash [data-reveal="in"] .bar-value { transition: opacity 0.4s ease calc(var(--i, 0) * 65ms + 0.35s), translate 0.6s var(--ease-out) calc(var(--i, 0) * 65ms + 0.3s); }
@@ -452,10 +452,8 @@
   .dash .stats .stat:nth-child(4) { animation-delay: 550ms; }
 
   /* ---------- View blocks ease in as they are scrolled to ----------
-     data-enter is set only by Dashboard.tsx, only on blocks below the fold at mount. */
-  .dash [data-enter="pending"] { opacity: 0; transform: translateY(22px); }
-  .dash [data-enter="in"] { transition: opacity 0.6s ease calc(var(--enter-i, 0) * 70ms), transform 0.8s var(--ease-out) calc(var(--enter-i, 0) * 70ms); }
-  .dash [data-enter="pending"]:focus-within { opacity: 1; transform: none; transition: none; }
+     data-enter is set only by Dashboard.tsx, as a block comes into view. Until then it is fully visible. */
+  .dash [data-enter="in"] { animation: dash-enter 0.7s var(--ease-out) calc(var(--enter-i, 0) * 70ms) backwards; }
 
   /* ---------- KPI tiles: spotlight and tilt toward the mouse ---------- */
   .dash .stats .stat { isolation: isolate; transition: transform 0.45s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.3s ease; }
@@ -534,6 +532,7 @@
 @keyframes dash-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tip-in { from { scale: 0.82; translate: 0 6px; } }
 @keyframes tip-fade { from { opacity: 0; } }
+@keyframes dash-enter { from { opacity: 0.35; transform: translateY(22px); } }
 
 /* The sweep across the KPI tiles (Dashboard.tsx drives it). It sits under the text. */
 .dash .stat-sheen {
@@ -547,7 +546,7 @@
 .dash .stats .stat { isolation: isolate; }
 
 @media print {
-  .dash [data-enter] { opacity: 1 !important; transform: none !important; }
+  .dash [data-enter] { animation: none !important; }
   .dash .stat-sheen, .dash .dash-progress { display: none; }
 }
 @media (forced-colors: active) {

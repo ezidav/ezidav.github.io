@@ -6,8 +6,10 @@ export default function ProjectCard({ project }: { project: Project }) {
   const href = `/work/${project.slug}/`;
   return (
     <article className="card">
-      <div className={project.image ? "thumb" : "thumb mark"}>
-        {project.image ? (
+      <div className={project.chart ? "thumb chart" : project.image ? "thumb" : "thumb mark"}>
+        {project.chart ? (
+          <MiniChart {...project.chart} />
+        ) : project.image ? (
           <img
             src={project.image.src}
             srcSet={project.image.srcSet}
@@ -32,7 +34,6 @@ export default function ProjectCard({ project }: { project: Project }) {
         </h3>
         <p className="card-q">{project.question}</p>
         <p className="card-result">{project.result}</p>
-        {project.chart && <MiniChart {...project.chart} />}
         <p className="built-with">
           <span className="sr-only">Built with: </span>
           {project.tags.join(" · ")}

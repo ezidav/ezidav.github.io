@@ -7,6 +7,7 @@ export const site = {
   name: "David Ogbonnaya",
   role: "Business Systems Analyst at Red Hat",
   location: "Raleigh, NC",
+  focus: "Automation, analytics and AI measurement for engineering teams",
   headline: "I build the systems behind engineering operations, and measure whether they work.",
   email: "ezidav@gmail.com",
   linkedin: "https://www.linkedin.com/in/davidogbonnaya1206",
@@ -78,13 +79,6 @@ export const projects: Project[] = [
       "Every chart has a table view and keyboard access",
       "Synthetic data, labelled on every view",
     ],
-    image: {
-      src: "/img/demo-dashboard-640.webp",
-      srcSet: "/img/demo-dashboard-640.webp 640w, /img/demo-dashboard-960.webp 960w, /img/demo-dashboard-1280.webp 1280w",
-      alt: "Summary view of the DataVerge product usage dashboard, labelled as synthetic demo data.",
-      width: 1280,
-      height: 800,
-    },
     demo: "/demos/usage-dashboard/",
   },
   {
