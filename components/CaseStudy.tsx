@@ -4,7 +4,7 @@ import { projects } from "@/content/site";
 
 // One template for every case study. Sections always appear in this order and are left out
 // when a page has no content for them:
-// Problem / What I built / (extra sections) / How it was checked / What I'd improve next / Links.
+// Problem / What I built / (extra sections) / How it was checked / Links.
 
 type CaseLink = { label: string; href: string };
 type ExtraSection = { heading: string; body: ReactNode };
@@ -22,7 +22,6 @@ type Props = {
   built?: ReactNode;
   extra?: ExtraSection[];
   checked?: ReactNode;
-  improve?: ReactNode;
   links: CaseLink[];
   linksNote?: ReactNode;
 };
@@ -32,7 +31,7 @@ function SmartLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 export default function CaseStudy(props: Props) {
-  const { slug, eyebrow, title, lede, facts, brief, media, problem, built, extra = [], checked, improve, links, linksNote } =
+  const { slug, eyebrow, title, lede, facts, brief, media, problem, built, extra = [], checked, links, linksNote } =
     props;
   const i = projects.findIndex((p) => p.slug === slug);
   const next = projects[(i + 1) % projects.length];
@@ -92,12 +91,6 @@ export default function CaseStudy(props: Props) {
           <section aria-labelledby="cs-checked">
             <h2 id="cs-checked">How it was checked</h2>
             {checked}
-          </section>
-        )}
-        {improve && (
-          <section aria-labelledby="cs-improve">
-            <h2 id="cs-improve">What I&apos;d improve next</h2>
-            {improve}
           </section>
         )}
         <section aria-labelledby="cs-links">

@@ -39,7 +39,7 @@ export default function UsageDashboardCase() {
       title="Usage dashboard"
       lede="A dashboard that answers the questions leaders ask about a product: who uses it, what they use, where use is concentrated, which groups it misses, and where people struggle. The demo product is labelled DataVerge, and its people, events and every number are invented."
       facts={[
-        { term: "My role", detail: "Set the questions, definitions and checks; built with AI coding tools" },
+        { term: "My role", detail: "Set the questions, definitions and checks; built with Claude Code" },
         { term: "Stack", detail: "Node.js, React, SQL (DuckDB), HTML and SVG charts" },
         { term: "Data", detail: (
             <>
@@ -182,20 +182,19 @@ export default function UsageDashboardCase() {
           body: (
             <>
               <p>
-                I rebuilt the cleaning, the adoption rates and the search comparison in SQL, starting from the raw event
-                log. The dashboard still runs on its own script. The SQL is a second calculation, and the site can&apos;t be
-                published if the two disagree.
+                The dashboard gets its numbers from a JavaScript script. To check that script, I worked out the main numbers
+                again in SQL from the raw log. If the two don&apos;t match, the site won&apos;t publish.
               </p>
               <p>
-                This query is the strongest test of the fix, which added synonyms for only three search terms. If it worked,
-                those terms should improve and the others should stay about the same.
+                The query below checks the search fix. It only covered three search terms, so those three should get better
+                and the rest shouldn&apos;t change much.
               </p>
               <pre className="sql">
                 <code>{excerpt}</code>
               </pre>
               <p>
-                Covered terms went from {pctOf(covered.before.rate, covered.before.searches)} to{" "}
-                {pctOf(covered.after.rate, covered.after.searches)}, and the others from{" "}
+                That is what happened. The three terms went from {pctOf(covered.before.rate, covered.before.searches)} to{" "}
+                {pctOf(covered.after.rate, covered.after.searches)}, and the rest from{" "}
                 {pctOf(notCovered.before.rate, notCovered.before.searches)} to{" "}
                 {pctOf(notCovered.after.rate, notCovered.after.searches)}.{" "}
                 <a href={SQL_FOLDER}>Read all four SQL files on GitHub</a>.
@@ -236,13 +235,6 @@ export default function UsageDashboardCase() {
           <li>The script is seeded, so every run produces the same numbers</li>
           <li>Keyboard and screen reader checks on phone and desktop</li>
           <li>No external requests, cookies or tracking on the page</li>
-        </ul>
-      }
-      improve={
-        <ul>
-          <li>Automate the refresh, so the data and the dashboard update on a schedule instead of when I run the script.</li>
-          <li>Compare each month with the one before, so changes in use show up without reading every chart.</li>
-          <li>Turn the biggest month-over-month changes into short, written recommendations for what to look at next.</li>
         </ul>
       }
       links={[

@@ -217,8 +217,8 @@ export const capabilities = [
   },
   {
     group: "AI",
-    use: "Testing whether AI tools help before teams rely on them",
-    items: ["LLM APIs", "Prompt engineering", "Model Context Protocol", "RAG", "AI tool evaluation"],
+    use: "Building with AI coding tools, and testing whether AI tools help before teams rely on them",
+    items: ["Claude Code", "Cursor", "LLM APIs", "Prompt engineering", "Model Context Protocol", "RAG", "AI tool evaluation"],
   },
   {
     group: "Web",
