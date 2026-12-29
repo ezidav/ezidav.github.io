@@ -295,7 +295,7 @@ export default function Dashboard({ data }: { data: Data }) {
   const lowNRows = d.gaps.filter((g) => g.lowN);
   const roleN = (role: string, eligible: number) => `${role} (n=${fmt(eligible)})`;
   const f = d.friction;
-  const { all, same } = f.periods;
+  const { all, same, settled } = f.periods;
   const fixFrom = data.fixWeek + 1;
   const lastWeek = data.weeks.length;
   const change1 = (a: number, b: number) => `${b - a > 0 ? "+" : "−"}${Math.abs(b - a).toFixed(1)} pts`;
@@ -674,7 +674,7 @@ export default function Dashboard({ data }: { data: Data }) {
             <table className="compare">
               <thead>
                 <tr>
-                  <th scope="col">Who searched</th>
+                  <th scope="col">Group compared</th>
                   <th scope="col">{before}</th>
                   <th scope="col">{after}</th>
                   <th scope="col">Change</th>
@@ -713,15 +713,36 @@ export default function Dashboard({ data }: { data: Data }) {
                   </td>
                   <td>{change1(same.before.rate, same.after.rate)}</td>
                 </tr>
+                {[
+                  { name: "Same people, settled in", note: "leaving out everyone’s first two weeks", p: settled },
+                  { name: "Terms the fix covered", note: data.synonyms.join(", "), p: f.periods.covered },
+                  { name: "All other terms", note: "the fix did not touch these", p: f.periods.notCovered },
+                ].map(({ name, note, p }) => (
+                  <tr key={name}>
+                    <th scope="row">
+                      {name}
+                      <span className="cmp-n">{note}</span>
+                    </th>
+                    <td>
+                      {pctOf(p.before.rate, p.before.searches)}
+                      <span className="cmp-n">{fmt(p.before.searches)} searches</span>
+                    </td>
+                    <td>
+                      {pctOf(p.after.rate, p.after.searches)}
+                      <span className="cmp-n">{fmt(p.after.searches)} searches</span>
+                    </td>
+                    <td>{change1(p.before.rate, p.after.rate)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
           <p className="chart-note">
-            The drop starts the week the fix shipped, but this is a before-and-after comparison with no control group, so the
-            data can&apos;t rule out other changes that week. Weeks 1 to {data.fixWeek} were also rapid onboarding (weekly active
+            The drop starts the week the fix shipped. No group of people went without the fix, so the closest thing to a
+            control is the search terms it did not cover, in the last row. Weeks 1 to {data.fixWeek} were also rapid onboarding (weekly active
             people went from {fmt(s.weeklyActive[0])} to {fmt(s.weeklyActive[data.fixWeek - 1])}), and new people search in
-            their own words; the same-people row compares only people who searched in both periods, so it shows the drop is not
-            just a change in who was searching.
+            their own words. The same-people row removes the change in who was searching, and the settled-in row also removes
+            most of what people learned in their first weeks.
           </p>
           <h3>Top searches with no results, before and after the fix</h3>
           <div

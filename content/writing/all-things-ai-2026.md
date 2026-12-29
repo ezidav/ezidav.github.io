@@ -4,7 +4,7 @@
 Durham, NC | March 23-24, 2026
 [Full Session List](https://allthingsai.org/sessions)
 
-**15 min read**
+**10 min read**
 
 ---
 
@@ -44,9 +44,9 @@ The talk's advice was simple: find something you do every week that's annoying, 
 ### What is an AI agent?
 
 The working definition at the conference: AI agents are software that reasons and acts. They combine three capabilities:
-- **Reasoning:** understanding context and making decisions
-- **Tool use:** interacting with systems and APIs
-- **Memory:** keeping state across interactions
+- Reasoning: understanding context and making decisions
+- Tool use: interacting with systems and APIs
+- Memory: keeping state across interactions
 
 **The old way:** Start from scratch, write every line of code.
 
@@ -62,7 +62,7 @@ For me, that points to a change in how I think about tooling and workflow automa
 
 ### Owning the inference layer (Taylor Smith)
 
-This was one of the sessions that stuck with me most. Taylor Smith, Developer Advocate at Red Hat, explored when and how to run your own models versus using managed APIs.
+Taylor Smith, Developer Advocate at Red Hat, explored when and how to run your own models versus using managed APIs.
 
 Her framework, "Yet Another Car Analogy" (YACA™), broke it down like this:
 
@@ -75,8 +75,8 @@ Her framework, "Yet Another Car Analogy" (YACA™), broke it down like this:
 Her summary: **"It's about understanding when your architecture needs to evolve."**
 
 In her framing, owning inference comes later, once your AI architecture matures. Two factors have made self-hosting viable in 2026:
-1. **Model explosion:** High-performing open-source models (Llama 4, Mistral, Granite 3, DeepSeek-R1, Qwen 3)
-2. **Infrastructure maturity:** Frameworks like vLLM now support distributed inference with high GPU utilization across NVIDIA, AMD Instinct and Google TPUs
+1. Model explosion: High-performing open-source models (Llama 4, Mistral, Granite 3, DeepSeek-R1, Qwen 3)
+2. Infrastructure maturity: Frameworks like vLLM now support distributed inference with high GPU utilization across NVIDIA, AMD Instinct and Google TPUs
 
 That framing helps whenever you're choosing a tooling strategy: renting capacity is fine until your architecture matures enough to own it.
 
@@ -89,15 +89,15 @@ That framing helps whenever you're choosing a tooling strategy: renting capacity
 Craig McLuckie, CEO of Stacklok and co-creator of Kubernetes, gave a talk about the risks of production AI. He drew a distinction between traditional engineering and agentic work:
 
 **Hard code vs. soft code:**
-- **Hard code:** Traditional, deterministic code that's versioned, linted, tested, gated and observed. Engineers are accountable for its behavior.
-- **Soft code:** The dynamic byproduct of agentic work. Engineers are now equally accountable for these systems, even though the boundary between hard and soft is undefined and ungoverned.
+- Hard code: Traditional, deterministic code that's versioned, linted, tested, gated and observed. Engineers are accountable for its behavior.
+- Soft code: The dynamic byproduct of agentic work. Engineers are now equally accountable for these systems, even though the boundary between hard and soft is undefined and ungoverned.
 
 His warning: without constraints, agentic systems are risky once they touch real systems.
 
 **What he proposed:**
-- **Minimal permissions:** agents run with the least access they need
-- **Formalized interactions:** connections between soft agents and hard systems must be transparent and "reconcilable"
-- **Formal protocols:** MCP (Model Context Protocol) as a bridge, with cloud-native building blocks:
+- Minimal permissions: agents run with the least access they need
+- Formalized interactions: connections between soft agents and hard systems must be transparent and "reconcilable"
+- Formal protocols: MCP (Model Context Protocol) as a bridge, with cloud-native building blocks:
   - Kubernetes as the control plane
   - SPIFFE for flexible identity
   - Micro-VMs for strong runtime isolation
@@ -112,19 +112,19 @@ If you're going to enable AI-powered tools, decide the governance boundaries at 
 Dan Barr from Stacklok presented **ToolHive**, which addresses what happens when MCP scales across an organization:
 
 **The challenges:**
-- **Configuration sprawl:** Many-to-many relationships between developers and servers lead to duplicated, drifting configs
-- **Tool overload:** Flooding agent context windows with hundreds of tool definitions degrades model performance
-- **Orchestration inefficiency:** Unnecessary round trips between the LLM and servers, and no parallel execution
+- Configuration sprawl: Many-to-many relationships between developers and servers lead to duplicated, drifting configs
+- Tool overload: Flooding agent context windows with hundreds of tool definitions degrades model performance
+- Orchestration inefficiency: Unnecessary round trips between the LLM and servers, and no parallel execution
 
 **ToolHive's layered solutions:**
 
-1. **vMCP (Virtual MCP) Gateway:** Centralized access, enterprise security (AuthN/AuthZ) and conflict resolution when multiple servers offer similar tools
+1. vMCP (Virtual MCP) Gateway: Centralized access, enterprise security (AuthN/AuthZ) and conflict resolution when multiple servers offer similar tools
 
-2. **MCP Optimizer:** Just-in-time discovery using `find_tool` and `call_tool` primitives
-   - 60 to 85% fewer tokens
-   - Improved accuracy (e.g., Gemini Flash: 83.2% → 92.4%)
+2. MCP Optimizer: Just-in-time discovery using `find_tool` and `call_tool` primitives
+   - 60 to 85% fewer tokens, by the figures shown in the session
+   - Improved accuracy, also from the session (e.g., Gemini Flash: 83.2% → 92.4%)
 
-3. **Composite Tools:** Shift orchestration from probabilistic LLM loops to deterministic workflows with parallel execution, declarative config and approval gates
+3. Composite Tools: Shift orchestration from probabilistic LLM loops to deterministic workflows with parallel execution, declarative config and approval gates
 
 **Adoption strategy:**
 1. Start with Gateway (solve config/credential complexity)
@@ -133,7 +133,7 @@ Dan Barr from Stacklok presented **ToolHive**, which addresses what happens when
 
 ---
 
-## Practical frameworks that stuck with me
+## A framework for clearer prompts
 
 ### Write, Think, Flow (Chisa Pennix-Brown)
 
@@ -147,10 +147,10 @@ Vague inputs lead to:
 - Wrong tool use (treating AI like Google instead of a collaborator)
 
 **WRITE with clarity:**
-- **Context:** Set the scene
-- **Task:** State the exact need
-- **Format:** Describe output appearance
-- **Tone:** Specify how it should sound
+- Context: Set the scene
+- Task: State the exact need
+- Format: Describe output appearance
+- Tone: Specify how it should sound
 
 **THINK with intention:**
 - Treat AI as a collaborator instead of a magic box
@@ -179,10 +179,10 @@ I'm already applying this to everyday work:
 Brian Moynihan's talk, **"Designing an AI & Automation Portfolio That Puts People First,"** treated AI as an organizational design question as much as a tooling one.
 
 **The SHOT framework:**
-- **Strategy (S):** Why does this organization exist?
-- **Humans (H):** Are people aligned and engaged? (The hardest layer: trust, fear of job impact, alignment, adaptability)
-- **Operations (O):** How does work happen within and across teams?
-- **Tactics (T):** How can we personally empower every employee?
+- Strategy (S): Why does this organization exist?
+- Humans (H): Are people aligned and engaged? (The hardest layer: trust, fear of job impact, alignment, adaptability)
+- Operations (O): How does work happen within and across teams?
+- Tactics (T): How can we personally empower every employee?
 
 **Orchestra vs. jazz:**
 - Traditional IT work = **Orchestra** (planned, sequential, stable)
@@ -198,13 +198,13 @@ He also walked through a Duke transformation example: moving from static reports
 
 His argument was that success depends on starting with real work, staying close to the people impacted and building forward even when the road ahead is "shrouded in fog."
 
-That lands for me. People and process still move slower than models, and that is usually where tooling succeeds or fails.
+I agree with that. People and process still move slower than models, and that is usually where tooling succeeds or fails.
 
 ---
 
 ## Building safer AI software: typed Python + LLMs
 
-One of the most technically interesting sessions was **Typed Python + LLMs: Building Safer, More Accurate AI-Driven Software**, from Abby Mitchell (Meta).
+Abby Mitchell (Meta) gave the **Typed Python + LLMs: Building Safer, More Accurate AI-Driven Software** session.
 
 Her case was that as LLMs write more code, Python's dynamic typing becomes a liability. Ambiguous code is hard for both humans and AI to reason about.
 
@@ -278,82 +278,6 @@ def calculate_total(items: list[DataPoint]) -> float:
     return sum(item.value for item in items)
 ```
 
-### Concepts for AI-safe code
-
-**Data classes:** named fields with types. Validation still has to be written by hand, as in `__post_init__` below.
-
-```python
-from dataclasses import dataclass
-from typing import Optional
-
-@dataclass
-class UserProfile:
-    user_id: int
-    email: str
-    name: Optional[str] = None  # Clearly marks optional fields
-
-    def __post_init__(self):
-        if not self.email or '@' not in self.email:
-            raise ValueError("Invalid email format")
-```
-
-**Error structures:** explicit error handling using Result types
-
-```python
-from typing import Union, Generic, TypeVar
-from dataclasses import dataclass
-
-T = TypeVar('T')
-E = TypeVar('E')
-
-@dataclass
-class Ok(Generic[T]):
-    value: T
-
-@dataclass
-class Err(Generic[E]):
-    error: E
-
-Result = Union[Ok[T], Err[E]]
-
-def fetch_user(user_id: int) -> Result[UserProfile, str]:
-    # The type system knows this returns either
-    # Ok with a UserProfile or Err with a str
-    if user_id < 0:
-        return Err("Invalid user ID")
-    return Ok(
-        UserProfile(user_id=user_id, email="user@example.com")
-    )
-```
-
-**Type checkers:** tools that check values against declared types without running the code:
-- **Mypy:** the original Python type checker
-- **Pyright:** Microsoft's type checker
-- **Pyrefly:** Meta's type checker
-
-**Language servers:** background services that power editor features by reading your code and exposing what they find over the Language Server Protocol (LSP)
-
-### Pyrefly
-
-[Pyrefly](https://github.com/pyrefly-org/pyrefly) also runs as a language server, so editors and AI assistants see the same type errors.
-
-### What it means for teams using AI assistants
-
-Mitchell's argument was that type hints give an AI assistant less to guess about, and a type checker catches some of its mistakes before you run the code.
-
-### Installation and usage
-
-```bash
-# Install Pyrefly
-pip install pyrefly
-
-# Run type checking
-pyrefly check myproject/
-
-# Use as a language server for your IDE
-pyrefly lsp
-```
-
 ### My takeaway
 
 If AI is writing part of your Python, add type hints. They let a tool check what the code says it does, and you can rerun that check every time the AI changes something.
@@ -365,10 +289,10 @@ If AI is writing part of your Python, add type hints. They let a tool check what
 The AWS sessions on **Amazon Bedrock AgentCore** showed what AWS's production agent stack looks like in 2026:
 
 **Core capabilities:**
-- **AgentCore Memory:** Manages short-term (chat history, session state) and long-term memory (semantic history, user preferences, episodic summaries)
-- **AgentCore Gateway:** Uses Model Context Protocol (MCP) to let agents discover and invoke tools across RESTful services and Lambda functions
-- **AgentCore Code Interpreter:** Secure sessions with file system and shell for code execution
-- **AgentCore Browser:** Computer tool calls that translate queries into headless browser commands (e.g., "Buy shoes on Amazon"), and verify execution with screenshots
+- AgentCore Memory: Manages short-term (chat history, session state) and long-term memory (semantic history, user preferences, episodic summaries)
+- AgentCore Gateway: Uses Model Context Protocol (MCP) to let agents discover and invoke tools across RESTful services and Lambda functions
+- AgentCore Code Interpreter: Secure sessions with file system and shell for code execution
+- AgentCore Browser: Computer tool calls that translate queries into headless browser commands (e.g., "Buy shoes on Amazon"), and verify execution with screenshots
 
 Development uses the **Strands Agents SDK**, an open-source tool for building agents in a few lines of Python:
 
@@ -389,8 +313,8 @@ response = agent("What is the capital of France?")
 Their line: **"Agents don't ship themselves."** Getting from a prompt to something a company can run at scale still takes tested engineering.
 
 **Tools worth exploring:**
-- **Firecracker:** isolation and security
-- **AgentCore Gateway:** Security and control layer for agents
+- Firecracker: isolation and security
+- AgentCore Gateway: Security and control layer for agents
 
 They also recommended running evaluations throughout development instead of only at the end, so results feed back into the work.
 
@@ -401,13 +325,13 @@ They also recommended running evaluations throughout development instead of only
 Keith Bergelt, CEO of the Open Invention Network (OIN), presented **OIN 2.0** (launched January 27, 2026), which changes how OIN's open-source patent protection is funded and what it covers.
 
 **What changed:**
-- **Shared Responsibility model:** Annual participation fee based on organizational revenue (replacing 20 years of founder subsidies)
-- **Linux System Table 13:** Added 650+ new packages, including Kubernetes, automotive systems and Python
-- **AI in Table 14:** Formally included AI. Nominations opened January 1, 2026, and closed March 31, 2026
+- Shared Responsibility model: Annual participation fee based on organizational revenue (replacing 20 years of founder subsidies)
+- Linux System Table 13: Added 650+ new packages, including Kubernetes, automotive systems and Python
+- AI in Table 14: Formally included AI. Nominations opened January 1, 2026, and closed March 31, 2026
 
 **Future initiatives (as presented in March 2026):**
-1. **SAIL (AI Patent Consortium Cross-License):** Meta-led, Q2 2026 launch, focused on AI foundation models
-2. **Open Hardware Patent Risk Mitigation Working Group:** Google, Meta and Alibaba effort to protect RISC-V and open hardware (early-to-mid 2027 launch)
+1. SAIL (AI Patent Consortium Cross-License): Meta-led, Q2 2026 launch, focused on AI foundation models
+2. Open Hardware Patent Risk Mitigation Working Group: Google, Meta and Alibaba effort to protect RISC-V and open hardware (early-to-mid 2027 launch)
 
 Useful context if you work around open-source AI: the patent and cross-license picture is changing, and AI is now explicitly in scope for OIN.
 
@@ -437,34 +361,14 @@ My read after two days: AI in 2026 is past the experimental stage but not solved
 
 Beyond the points at the top of this page, two more I'm carrying into my own work:
 
-1. **Agent-first thinking changes tooling strategy.** Instead of building everything from scratch, design systems that agents can work with. That affects how you build workflow automation and self-service tooling.
+1. Agent-first thinking changes tooling strategy. Instead of building everything from scratch, design systems that agents can work with. That affects how you build workflow automation and self-service tooling.
 
-2. **A lot of the momentum is in open source.** Taylor Smith's talk on owning the inference layer and Keith Bergelt's patent overview both pointed to open source as a practical option, from open models to patent cross-licensing.
+2. A lot of the momentum is in open source. Taylor Smith's talk on owning the inference layer and Keith Bergelt's patent overview both pointed to open source as a practical option, from open models to patent cross-licensing.
 
 ---
 
-## Resources and tools mentioned
+## Sessions and links
 
-**Tools:**
-- [Pyrefly](https://github.com/pyrefly-org/pyrefly): Meta's type checker for Python
-- Firecracker: isolation and security for production AI
-- AgentCore Gateway: AWS security and control layer for agents
-- ToolHive: enterprise MCP platform from Stacklok
-- Strands Agents SDK: open-source SDK from AWS for building agents
-- vLLM: distributed inference framework
-
-**Frameworks:**
-- Model Context Protocol (MCP): standard for agent-tool communication
-- SPIFFE: identity framework for cloud-native systems
-- SHOT framework (Strategy, Humans, Operations, Tactics): organizational AI readiness
-
-**Concepts:**
-- AI champions, compared to Six Sigma (Boz Vitanova)
-- Write, Think, Flow (Chisa Pennix-Brown)
-- Hard code vs. soft code (Craig McLuckie)
-- YACA™ (Yet Another Car Analogy): Taylor Smith's framing for inference deployment decisions
-
-**Session presentations:**
 - [Building AI Champions: How Executive Fluency and Ground-Level Expertise Create Lasting AI Capability](https://allthingsai.org/sessions/building-ai-champions-executive-fluency), Boz Vitanova (Vitanova Consulting)
 - [WTF AI](https://allthingsai.org/sessions/wtf-ai), Chisa Pennix-Brown
 - [Owning the Inference Layer: When and How to Run Your Own Models](https://allthingsai.org/sessions/owning-inference-layer-deep-thoughts), Taylor Smith (Red Hat)
@@ -475,7 +379,6 @@ Beyond the points at the top of this page, two more I'm carrying into my own wor
 - [Open Source Meets AI: Navigating Increased Patent Litigation Vulnerabilities](https://allthingsai.org/sessions/open-source-meets-ai-patent-litigation), Keith Bergelt (OIN)
 - [All Things AI Sessions](https://allthingsai.org/sessions)
 
-**Links:**
 - [Open Invention Network (OIN 2.0)](https://www.openinventionnetwork.com/)
 
 ---

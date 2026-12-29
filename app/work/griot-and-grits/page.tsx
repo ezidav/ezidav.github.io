@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/meta";
 import CaseStudy from "@/components/CaseStudy";
 
-export const metadata: Metadata = pageMeta("/work/griot-and-grits/", "Griot & Grits", "Public website for an AI-driven oral history project. David Ogbonnaya co-built the public version and helps maintain it.");
+export const metadata: Metadata = pageMeta("/work/griot-and-grits/", "Griot & Grits", "Public website for an AI-driven oral history project. David Ogbonnaya co-built the public version and reviewed contributions to it.");
 
 export default function GriotAndGrits() {
   return (
@@ -17,7 +17,7 @@ export default function GriotAndGrits() {
         </>
       }
       facts={[
-        { term: "My role", detail: "Co-builder, now maintainer" },
+        { term: "My role", detail: "Co-builder, reviewer and active volunteer" },
         { term: "Stack", detail: "Next.js, TypeScript" },
         { term: "Hosting", detail: "Fly.io, deployed by GitHub Actions" },
         { term: "Live", detail: <a href="https://griotandgrits.org">griotandgrits.org</a> },
@@ -44,8 +44,9 @@ export default function GriotAndGrits() {
       built={
         <>
           <p>
-            In February 2025 a teammate and I built the public version of the site. The commits from that work sit
-            under my teammate&apos;s account. Together we added:
+            In February 2025 I worked with a teammate and the project lead, Sherard Griffin, on the public version of the
+            site. Sherard set up the project and also worked on its text, layout and videos. My work with my teammate was
+            committed from my teammate&apos;s account, so it doesn&apos;t show under my name. Together we added:
           </p>
           <ul>
             <li>The theme and visual design, including colors and imagery</li>
@@ -57,11 +58,11 @@ export default function GriotAndGrits() {
       }
       extra={[
         {
-          heading: "How I work on it now",
+          heading: "Reviewing contributions",
           body: (
             <p>
-              I help maintain the site. I review and merge pull requests from other volunteers, such as the move of
-              the site&apos;s images to a content delivery network and a guide for contributing videos.
+              In January and February 2026 I reviewed and merged three pull requests from other contributors, including the
+              move of the site&apos;s images to a content delivery network and a guide for contributing videos. I&apos;m still active in the project as a volunteer.
             </p>
           ),
         },

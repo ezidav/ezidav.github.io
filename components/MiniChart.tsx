@@ -1,17 +1,15 @@
 // Bar chart in the picture slot of a project card. Server-rendered SVG, no JavaScript.
 // Bars grow in with CSS on load; reduced-motion users get them at full height.
-type Props = { label: string; values: number[]; markAt: number; unit: string };
+type Props = { label: string; values: number[]; markAt: number; unit: string; before: number; after: number };
 
-export default function MiniChart({ label, values, markAt, unit }: Props) {
+export default function MiniChart({ label, values, markAt, unit, before, after }: Props) {
   const W = 240;
   const H = 104;
   const gap = 4;
   const bw = (W - gap * (values.length - 1)) / values.length;
   const max = Math.max(...values);
-  const before = values.slice(0, markAt);
-  const after = values.slice(markAt);
-  const avg = (a: number[]) => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
-  const summary = `${label}: about ${avg(before)}${unit} a week before the fix, about ${avg(after)}${unit} after it.`;
+  // The overall rates come from the data. Averaging the weekly bars would give quiet weeks too much weight.
+  const summary = `${label}: ${before.toFixed(1)}${unit} overall before the fix, ${after.toFixed(1)}${unit} after it.`;
 
   return (
     <figure className="mini-chart">

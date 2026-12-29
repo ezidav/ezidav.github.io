@@ -198,8 +198,17 @@ for (const e of raw.slice()) if (rand() < 0.03) raw.push({ ...e, event_id: `e${+
 raw.sort((a, b) => (a.ts < b.ts ? -1 : 1));
 
 mkdirSync("data", { recursive: true });
+// Quote a value that would otherwise break the row, so a search term may contain a comma.
+const csvRow = (values) => values.map((v) => (/[",\r\n]/.test(v) ? `"${String(v).replaceAll('"', '""')}"` : v)).join(",");
 const cols = ["event_id", "ts", "user_id", "session_id", "role", "region", "page", "event", "query", "results"];
-writeFileSync("data/dataverge-events-raw.csv", [cols.join(","), ...raw.map((e) => cols.map((c) => e[c]).join(","))].join("\n") + "\n");
+writeFileSync("data/dataverge-events-raw.csv", [cols.join(","), ...raw.map((e) => csvRow(cols.map((c) => e[c])))].join("\n") + "\n");
+
+// Eligible people per role and region, as an HR export would give it: counts only, no names or ids, so it cannot
+// be used to look up the people whose role is missing. sql/ uses it as the base for adoption rates.
+const headcount = Object.keys(ROLES).flatMap((role) =>
+  REGIONS.map(([region]) => csvRow([role, region, users.filter((u) => u.role === role && u.region === region).length])),
+);
+writeFileSync("data/dataverge-headcount.csv", ["role,region,eligible", ...headcount].join("\n") + "\n");
 
 // ---------- step 2: clean ----------
 const notes = { rawRows: raw.length };
@@ -223,7 +232,8 @@ notes.cleanRows = rows.length;
 if (notes.rawRows - notes.testRowsRemoved - notes.duplicatesRemoved !== notes.cleanRows) throw new Error("cleaning log does not reconcile");
 
 // ---------- step 3: model ----------
-const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+// Multiply before dividing: n / d first loses the exact half and rounds 603 / 1200 down to 50.2 instead of 50.3.
+const pct = (n, d) => (d ? Math.round((n * 1000) / d) / 10 : 0);
 // Text shows one decimal place (25.0%, 74.3%), except when the group behind the share is under 100
 // people or events: then a whole number (25%), since a decimal would claim precision the group cannot give.
 const pctText = (v, base) => (base < 100 ? `${Math.round(v)}%` : `${v.toFixed(1)}%`);
@@ -319,11 +329,21 @@ function model(scope) {
   const mine = searches.filter((e) => bothIds.has(e.user_id));
   const same = { people: bothIds.size, before: rateOf(mine.filter((e) => before(e.week))), after: rateOf(mine.filter((e) => !before(e.week))) };
 
+  // Two more ways the drop could mislead. Experience: the same people were often new in weeks 1-8 and settled by
+  // weeks 9-12, so leave out everyone's first two weeks. Coverage: the fix only touched some words, so the other
+  // words show what would have happened without it.
+  const firstWeek = new Map();
+  for (const e of ev) firstWeek.set(e.user_id, Math.min(e.week, firstWeek.get(e.user_id) ?? WEEKS));
+  const split = (list) => ({ before: rateOf(list.filter((e) => before(e.week))), after: rateOf(list.filter((e) => !before(e.week))) });
+  const settled = split(mine.filter((e) => e.week - firstWeek.get(e.user_id) >= 2));
+  const covered = split(searches.filter((e) => SYNONYMS[e.query]));
+  const notCovered = split(searches.filter((e) => !SYNONYMS[e.query]));
+
   // Top failing queries over the 12 weeks, each with its own no-result rate before and after the fix.
   const missCounts = {};
   for (const e of searches) if (Number(e.results) === 0) missCounts[e.query] = (missCounts[e.query] || 0) + 1;
   const queries = Object.entries(missCounts)
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .slice(0, 6)
     .map(([query]) => {
       const qs = searches.filter((e) => e.query === query);
@@ -332,7 +352,7 @@ function model(scope) {
   const struggle = PAGES.filter((p) => p !== "Catalog search").map((page) => {
     const pv = ev.filter((e) => e.page === page && e.event === "page_view").length;
     const bad = ev.filter((e) => e.page === page && (e.event === "rage_click" || e.event === "dead_click")).length;
-    return { page, perHundred: pv ? Math.round((bad / pv) * 1000) / 10 : 0, views: pv };
+    return { page, perHundred: pct(bad, pv), views: pv };
   }).sort((a, b) => b.perHundred - a.perHundred).slice(0, 5);
 
   const latest = weeklyActive[WEEKS - 1];
@@ -389,11 +409,34 @@ function model(scope) {
       ],
       searchByWeek,
       noResultByWeek,
-      periods: { all, same },
+      periods: { all, same, settled, covered, notCovered },
       queries,
       struggle,
     },
   };
+}
+
+// Margin of error for the same-people drop, all regions: redraw the people 2,000 times and recompute it. People are
+// redrawn, not searches, because one person's searches are alike. Its own seeded stream keeps the data unchanged.
+function samePeopleDrop() {
+  const perPerson = new Map();
+  for (const e of rows) {
+    if (e.event !== "search") continue;
+    const p = perPerson.get(e.user_id) ?? [0, 0, 0, 0];
+    const i = before(e.week) ? 0 : 2;
+    p[i]++;
+    if (Number(e.results) === 0) p[i + 1]++;
+    perPerson.set(e.user_id, p);
+  }
+  const people = [...perPerson.values()].filter((p) => p[0] && p[2]);
+  let s = 7;
+  const next = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const drops = Array.from({ length: 2000 }, () => {
+    const t = [0, 0, 0, 0];
+    for (let k = 0; k < people.length; k++) people[Math.floor(next() * people.length)].forEach((v, i) => (t[i] += v));
+    return (t[1] / t[0] - t[3] / t[2]) * 100;
+  }).sort((a, b) => a - b);
+  return { low: Math.round(drops[49] * 10) / 10, high: Math.round(drops[1949] * 10) / 10 };
 }
 
 const scopes = ["All regions", "Americas", "EMEA", "APAC"];
@@ -460,6 +503,7 @@ const out = {
   pages: PAGES,
   notes,
   regionAdoption,
+  samePeopleDrop: samePeopleDrop(),
   actions,
   scopes: modelled,
 };
