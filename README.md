@@ -23,5 +23,8 @@ npm run dev          # http://localhost:3000
 npm run build        # static site in out/
 ```
 
+`npm run sql-check` recalculates the dashboard's main numbers in SQL (see [`sql/`](sql/)) and fails if they differ.
+The site is not published when that check fails.
+
 `npm run demo-data` regenerates the synthetic dashboard data in `content/demo/`. Every number in the
 demo is invented; no real company or user data is used anywhere in this repository.

@@ -1,5 +1,7 @@
 import demo from "@/content/demo/northwind.json";
 
+const searchFix = demo.scopes["All regions"].friction.periods.all;
+
 // All site copy lives here. Wording rules: DESIGN_DOC.md (portfolio folder).
 // No numbers next to Red Hat work. No internal names, tools screenshots or colleagues.
 
@@ -38,7 +40,6 @@ export const now = {
     "Tracing data quality issues in the metrics leadership uses",
   ],
   alsoNow: [
-    { label: "Maintaining", text: "Griot & Grits, an open source oral history site", href: "/work/griot-and-grits/" },
     { label: "Writing", text: "Notes from All Things AI 2026", href: "/writing/all-things-ai-2026/" },
   ],
 };
@@ -47,7 +48,7 @@ export type Project = {
   slug: string;
   question: string;
   result: string;
-  chart?: { label: string; values: number[]; markAt: number; unit: string };
+  chart?: { label: string; values: number[]; markAt: number; unit: string; before: number; after: number };
   title: string;
   kind: string;
   oneLiner: string;
@@ -62,18 +63,20 @@ export const projects: Project[] = [
   {
     slug: "usage-dashboard",
     question: "Who actually uses the product, and did the search fix work?",
-    result: "21.2% of searches returned no results before the week 9 fix and 10.2% after it (synthetic data).",
+    result: `${searchFix.before.rate}% of searches returned no results before the week ${demo.fixWeek + 1} fix and ${searchFix.after.rate}% after it (synthetic data).`,
     // Read from the generated demo data so the card always matches the dashboard.
     chart: {
       label: "Searches with no results, by week (synthetic)",
       values: demo.scopes["All regions"].friction.noResultByWeek,
       markAt: demo.fixWeek,
       unit: "%",
+      before: searchFix.before.rate,
+      after: searchFix.after.rate,
     },
     title: "Usage dashboard (synthetic demo)",
     kind: "Demo · 2026",
     oneLiner: "A dashboard for an invented product, built from a raw event log through a cleaning step.",
-    tags: ["Node.js", "React", "Data visualization"],
+    tags: ["SQL", "Node.js", "React", "Data visualization"],
     checks: [
       "Cleaning log reconciles raw events to clean events",
       "Every chart has a table view and keyboard access",
@@ -86,8 +89,8 @@ export const projects: Project[] = [
     question: "How does a volunteer project keep a public site reviewed and current?",
     result: "Live at griotandgrits.org. Changes come in as pull requests, and merges deploy on their own.",
     title: "Griot & Grits",
-    kind: "Open source · 2025 to present",
-    oneLiner: "Public website for an AI-driven oral history project. Co-built the public version; now help maintain it.",
+    kind: "Open source · 2025 to 2026",
+    oneLiner: "Public website for an AI-driven oral history project. Co-built the public version, then reviewed and merged contributions.",
     tags: ["Next.js", "TypeScript", "Fly.io"],
     checks: [
       "Live and public at griotandgrits.org",
@@ -110,7 +113,7 @@ export const projects: Project[] = [
     title: "Wellness Home Care Services",
     kind: "Small business website · 2026",
     oneLiner: "Built, wrote and launched the website for a licensed Raleigh home care agency.",
-    tags: ["HTML", "CSS", "Netlify", "SEO"],
+    tags: ["HTML", "CSS", "JavaScript", "Netlify", "SEO"],
     checks: [
       "Lighthouse 100 for accessibility, best practices and SEO",
       "No console errors or broken links on any page",
@@ -157,14 +160,14 @@ export const timeline: Role[] = [
   {
     title: "Griot & Grits",
     org: "Open source",
-    dates: "2025 to present",
+    dates: "2025 to 2026",
     start: 2025,
-    end: null,
+    end: 2026,
     kind: "Project",
     tracks: ["Web & open source"],
     href: "/work/griot-and-grits/",
     bullets: [
-      "Co-built the public version of the project's Next.js website with a teammate, and now review and merge contributions.",
+      "Co-built the public version of the project's Next.js website with a teammate and the project lead, then reviewed and merged contributions.",
     ],
   },
   {
@@ -270,15 +273,15 @@ export const experience = [
 export const openSource = [
   {
     title: "Griot & Grits website",
-    when: "2025 to present",
-    text: "Review and merge pull requests from other volunteers, including one that moved the site's images to a content delivery network and one that added a guide for contributing videos.",
+    when: "2026",
+    text: "Reviewed and merged three pull requests from other contributors, including one that moved the site's images to a content delivery network and one that added a guide for contributing videos.",
     href: "https://github.com/griot-and-grits/gng-web/pulls?q=is%3Apr+reviewed-by%3Aezidav",
     linkLabel: "See the reviews",
   },
   {
     title: "Red Hat AI documentation repository",
     when: "2025",
-    text: "Wrote the contributing guide for a public repository of Red Hat AI documentation templates and best practices, and reviewed and merged pull requests that set up its README and structure.",
+    text: "Wrote a short contributing guide for a public repository of Red Hat AI documentation templates and best practices, and reviewed and merged pull requests that set up its README and structure.",
     href: "https://github.com/pulls?q=is%3Apr+repo%3Ared-hat-data-services%2FRHAICIC+involves%3Aezidav",
     linkLabel: "See the pull requests",
   },
@@ -351,7 +354,7 @@ export const writing: Writing[] = [
     conference: "All Things AI Conference",
     place: "Durham, NC",
     dates: "March 23 to 24, 2026",
-    readTime: "15 min read",
+    readTime: "10 min read",
     sourceUrl: "https://allthingsai.org/sessions",
   },
 ];

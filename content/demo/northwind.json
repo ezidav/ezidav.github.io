@@ -67,6 +67,10 @@
    "rate": 37
   }
  ],
+ "samePeopleDrop": {
+  "low": 10.3,
+  "high": 13.5
+ },
  "actions": [
   {
    "finding": "Lifecycle dates was built for Support, but only 11.2% of eligible Support people (29 of 260) opened it.",
@@ -898,6 +902,42 @@
        "searches": 4868,
        "noResult": 459,
        "rate": 9.4
+      }
+     },
+     "settled": {
+      "before": {
+       "searches": 3332,
+       "noResult": 621,
+       "rate": 18.6
+      },
+      "after": {
+       "searches": 4739,
+       "noResult": 443,
+       "rate": 9.3
+      }
+     },
+     "covered": {
+      "before": {
+       "searches": 785,
+       "noResult": 760,
+       "rate": 96.8
+      },
+      "after": {
+       "searches": 678,
+       "noResult": 45,
+       "rate": 6.6
+      }
+     },
+     "notCovered": {
+      "before": {
+       "searches": 5789,
+       "noResult": 632,
+       "rate": 10.9
+      },
+      "after": {
+       "searches": 5389,
+       "noResult": 571,
+       "rate": 10.6
       }
      }
     },
@@ -1821,6 +1861,42 @@
        "noResult": 261,
        "rate": 9.3
       }
+     },
+     "settled": {
+      "before": {
+       "searches": 1957,
+       "noResult": 382,
+       "rate": 19.5
+      },
+      "after": {
+       "searches": 2740,
+       "noResult": 250,
+       "rate": 9.1
+      }
+     },
+     "covered": {
+      "before": {
+       "searches": 464,
+       "noResult": 453,
+       "rate": 97.6
+      },
+      "after": {
+       "searches": 390,
+       "noResult": 33,
+       "rate": 8.5
+      }
+     },
+     "notCovered": {
+      "before": {
+       "searches": 3391,
+       "noResult": 381,
+       "rate": 11.2
+      },
+      "after": {
+       "searches": 3112,
+       "noResult": 333,
+       "rate": 10.7
+      }
      }
     },
     "queries": [
@@ -2743,6 +2819,42 @@
        "noResult": 135,
        "rate": 9.4
       }
+     },
+     "settled": {
+      "before": {
+       "searches": 1070,
+       "noResult": 163,
+       "rate": 15.2
+      },
+      "after": {
+       "searches": 1404,
+       "noResult": 131,
+       "rate": 9.3
+      }
+     },
+     "covered": {
+      "before": {
+       "searches": 195,
+       "noResult": 189,
+       "rate": 96.9
+      },
+      "after": {
+       "searches": 183,
+       "noResult": 6,
+       "rate": 3.3
+      }
+     },
+     "notCovered": {
+      "before": {
+       "searches": 1839,
+       "noResult": 173,
+       "rate": 9.4
+      },
+      "after": {
+       "searches": 1648,
+       "noResult": 165,
+       "rate": 10
+      }
      }
     },
     "queries": [
@@ -3664,6 +3776,42 @@
        "searches": 612,
        "noResult": 63,
        "rate": 10.3
+      }
+     },
+     "settled": {
+      "before": {
+       "searches": 305,
+       "noResult": 76,
+       "rate": 24.9
+      },
+      "after": {
+       "searches": 595,
+       "noResult": 62,
+       "rate": 10.4
+      }
+     },
+     "covered": {
+      "before": {
+       "searches": 126,
+       "noResult": 118,
+       "rate": 93.7
+      },
+      "after": {
+       "searches": 105,
+       "noResult": 6,
+       "rate": 5.7
+      }
+     },
+     "notCovered": {
+      "before": {
+       "searches": 559,
+       "noResult": 78,
+       "rate": 14
+      },
+      "after": {
+       "searches": 629,
+       "noResult": 73,
+       "rate": 11.6
       }
      }
     },

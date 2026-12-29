@@ -111,9 +111,11 @@ export default function ExperienceTimeline({
             <span>
               <span className="key active" /> Current role
             </span>
-            <span>
-              <span className="key project-active" /> Current project
-            </span>
+            {timeline.some((r) => r.kind === "Project" && r.end === null) && (
+              <span>
+                <span className="key project-active" /> Current project
+              </span>
+            )}
           </p>
         </div>
 

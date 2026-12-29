@@ -1,0 +1,2 @@
+# The case study page reads SQL from these files at build time, so keep line endings the same everywhere.
+*.sql text eol=lf

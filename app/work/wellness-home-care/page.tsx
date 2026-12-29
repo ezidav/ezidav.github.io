@@ -13,7 +13,7 @@ export default function WellnessHomeCare() {
       lede="A licensed home care agency in Raleigh needed a website that explains its services, shows the area it serves, recruits caregivers, and turns visitors into calls and inquiries."
       facts={[
         { term: "My role", detail: "Built it and wrote all the content" },
-        { term: "Stack", detail: "HTML, CSS" },
+        { term: "Stack", detail: "HTML, CSS, JavaScript" },
         { term: "Hosting", detail: "Netlify" },
         { term: "Search", detail: "Google Search Console" },
         { term: "Live", detail: <a href="https://wellnesshomecare.org">wellnesshomecare.org</a> },
@@ -52,7 +52,7 @@ export default function WellnessHomeCare() {
       }
       built={
         <p>
-          I built the site and wrote every page of it: a static site in HTML and CSS covering home, services, about,
+          I built the site and wrote every page of it: a static site in HTML, CSS and a little JavaScript, covering home, services, about,
           service area, careers, contact, privacy and terms, with a thank-you page and a custom not-found page. It runs on
           Netlify on the agency&apos;s own domain, with security headers, redirects and Google Search Console.
         </p>

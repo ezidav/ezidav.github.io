@@ -175,6 +175,8 @@ h3 { font-size: 19px; line-height: 1.3; margin: 0 0 6px; }
 .brief dt { font-weight: 700; }
 .brief dd { margin: 0; }
 @media (max-width: 640px) { .brief dl > div { grid-template-columns: 1fr; gap: 0; } }
+.prose .sql { background: #f6f7f9; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 0 0 18px; font-size: 14px; line-height: 1.55; }
+.prose .sql code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .shot-wide { margin: 36px 0 8px; }
 .shot-wide img { border: 1px solid var(--line); border-radius: 8px; }
 .shot-wide figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }

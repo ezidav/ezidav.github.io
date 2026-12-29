@@ -29,6 +29,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # The case study shows SQL next to its results, so a mismatch must stop the deploy.
+      - run: npm run sql-check
+      - run: git diff --exit-code -- content/demo
       - run: npm run build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request'
