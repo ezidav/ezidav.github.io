@@ -39,7 +39,7 @@ export default function UsageDashboardCase() {
       title="Usage dashboard"
       lede="A dashboard that answers the questions leaders ask about a product: who uses it, what they use, where use is concentrated, which groups it misses, and where people struggle. The demo product is labelled DataVerge, and its people, events and every number are invented."
       facts={[
-        { term: "My role", detail: "Set the questions, definitions and checks; built with Claude Code" },
+        { term: "My role", detail: "Set the questions, definitions and checks; built with Claude Code and Cursor" },
         { term: "Stack", detail: "Node.js, React, SQL (DuckDB), HTML and SVG charts" },
         { term: "Data", detail: (
             <>
